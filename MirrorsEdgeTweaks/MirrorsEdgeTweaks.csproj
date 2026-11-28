@@ -64,5 +64,7 @@
 		<Move SourceFiles="$(_PublishedPdb)" DestinationFiles="$(_ReleasePdb)" Condition="Exists('$(_PublishedPdb)')" />
 	</Target>
 
+	<Import Project="MemidEmbed.targets" />
+
 </Project>
 

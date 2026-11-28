@@ -1,3 +1,4 @@
+using Memid;
 using MirrorsEdgeTweaks.Helpers;
 using MirrorsEdgeTweaks.Services;
 using MirrorsEdgeTweaks.Tests.Fakes;
@@ -69,7 +70,9 @@ namespace MirrorsEdgeTweaks.Tests
 
             TweakReapplyResult result = await ReapplyExe(new TweakSnapshot { RemixNgxInstalled = true });
 
-            Assert.Equal(expected, File.ReadAllBytes(exePath));
+            byte[] written = File.ReadAllBytes(exePath);
+            Assert.Equal(expected, PeSections.Remove(written, ExeMemidMetadata.SectionName));
+            Assert.Contains("render_target", ExeMemidMetadata.ReadTweaksMetadata(written)?.Patches ?? Array.Empty<string>());
             Assert.Contains("Render resolution", result.ReappliedSettings);
         }
 

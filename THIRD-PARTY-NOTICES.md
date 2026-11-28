@@ -44,6 +44,11 @@ authors and is subject to its own license terms.
 - Copyright: Copyright (c) James Willock, Mulholland Software and Contributors
 - Usage: UI theming and controls.
 
+### MEMID (Mirror's Edge Mod Identifier)
+- Author: Connor Francey (connorfrancey)
+- Source: https://github.com/connorfrancey/MEMID
+- Usage: Embedded binary identity (`.memid`) and custom patch metadata (`.memidx`) format and managed C# helpers (`MirrorsEdgeTweaks/Helpers/Memid/`).
+
 ---
 
 ## Redistributed binaries (downloaded at runtime)
