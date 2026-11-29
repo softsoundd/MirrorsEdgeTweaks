@@ -198,7 +198,7 @@ namespace MirrorsEdgeTweaks.Helpers
         private static string GetGameConfigDirectory(string gameDirectoryPath) =>
             Path.Combine(gameDirectoryPath, "TdGame", "Config");
 
-        // Clears the read-only attribute that Tweaks sets on edited config files, because stock files are writable.
+        // Clears the read-only attribute, because stock files are writable.
         // Returns false when the file already held the content and was writable.
         private static bool WriteStock(string path, byte[] content)
         {

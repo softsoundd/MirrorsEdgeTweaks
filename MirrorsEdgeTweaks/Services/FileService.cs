@@ -19,8 +19,8 @@ namespace MirrorsEdgeTweaks.Services
         bool IsReadOnly(string path);
         void SetReadOnly(string path, bool readOnly);
 
-        // Clears the read-only attribute if needed, writes, then always re-locks the file.
-        // Game config files are kept read-only so the game does not overwrite user tweaks on launch.
+        // Writes even when the file is read-only, and always leaves it read-only.
+        // The user folder's config files are kept read-only so the game does not overwrite user tweaks on launch.
         void WriteAllTextAndLock(string path, string content);
         void WriteAllLinesAndLock(string path, IEnumerable<string> lines);
     }

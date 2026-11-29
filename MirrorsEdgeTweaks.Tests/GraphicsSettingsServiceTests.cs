@@ -228,6 +228,22 @@ namespace MirrorsEdgeTweaks.Tests
         }
 
         [Fact]
+        public void ApplyStreakEffect_RewritesReadOnlyFiles_AndLeavesThemWritable()
+        {
+            using var ini = new TempIniFile(
+                "bEnableStreakEffect=true",
+                "StreakDistanceInMovementDirection=120",
+                "StreakDistanceInCameraDirection=120",
+                "StreakEffectFadeTime=0.34f");
+            File.SetAttributes(ini.Path, FileAttributes.ReadOnly);
+
+            _service.ApplyStreakEffect(ini.Path, enabled: false);
+
+            Assert.Equal("false", _service.ReadStreakEffectStatus(ini.Path));
+            Assert.False(File.GetAttributes(ini.Path).HasFlag(FileAttributes.ReadOnly));
+        }
+
+        [Fact]
         public void ModifyIniFile_LeavesFileReadOnly()
         {
             using var ini = new TempIniFile("[SystemSettings]", "UseVsync=True");

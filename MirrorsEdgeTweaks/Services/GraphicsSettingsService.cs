@@ -854,6 +854,7 @@ namespace MirrorsEdgeTweaks.Services
         public void ApplyLODBias(string tdEngineIniPath, int value) =>
             ApplyIniRegex(tdEngineIniPath, @"(LODBias=)(-?\d+)", "${1}" + value);
 
+        // Leaves the file writable, because the game never overwrites its Default*.ini files.
         public void ApplyStreakEffect(string defaultHudEffectsIniPath, bool enabled)
         {
             if (!_fileService.FileExists(defaultHudEffectsIniPath))
@@ -893,7 +894,8 @@ namespace MirrorsEdgeTweaks.Services
                 }
             }
 
-            _fileService.WriteAllLinesAndLock(defaultHudEffectsIniPath, lines);
+            _fileService.SetReadOnly(defaultHudEffectsIniPath, false);
+            _fileService.WriteAllLines(defaultHudEffectsIniPath, lines);
         }
 
         public string? ReadStreakEffectStatus(string defaultHudEffectsIniPath)

@@ -42,8 +42,9 @@ namespace MirrorsEdgeTweaks.Tests
             string hudEffects = Path.Combine(configDirectory, "DefaultHudEffects.ini");
             byte[] stock = StockConfigFiles.ReadResource(StockConfigFiles.GameResourcePrefix + "DefaultHudEffects.ini");
 
-            // The streak writer leaves the file read-only, and ends it with a line break that the stock file lacks.
+            // The streak writer ends the file with a line break that the stock file lacks.
             File.WriteAllBytes(hudEffects, [.. stock, (byte)'\r', (byte)'\n']);
+
             File.SetAttributes(hudEffects, FileAttributes.ReadOnly);
 
             List<string> restored = StockConfigFiles.RestoreGameConfigs(temp.Path);
