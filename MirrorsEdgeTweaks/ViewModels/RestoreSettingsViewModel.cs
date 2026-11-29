@@ -46,7 +46,7 @@ namespace MirrorsEdgeTweaks.ViewModels
             "This undoes every change Mirror's Edge Tweaks has made, returning your game to how it was after a fresh install:\n\n" +
             "• All patches and tweaks are removed.\n\n" +
             "• The developer console, Tweaks Scripts packages, the Cinematic Faith Model, Faithful Luma tonemapper, " +
-            "OpenAL Soft, DXVK and RTX Remix NGX are uninstalled.\n\n" +
+            "OpenAL Soft, DXVK, RTX Remix NGX and the PhysX SSE2 Upgrade are uninstalled.\n\n" +
             "• Your in-game settings and keybinds go back to their defaults.\n\n" +
             "Your game language and saves are kept. Some original game files are downloaded, so an internet connection is needed. " +
             "This cannot be undone. Do you want to continue?";
@@ -170,6 +170,7 @@ namespace MirrorsEdgeTweaks.ViewModels
             public required bool FaithfulLumaInstalled { get; init; }
             public required bool OpenAlSoftInstalled { get; init; }
             public required D3D9Runtime Runtime { get; init; }
+            public required PhysXUpgradeState PhysXUpgrade { get; init; }
         }
 
         private RestoreContext CaptureContext(string gameDirectoryPath)
@@ -213,6 +214,7 @@ namespace MirrorsEdgeTweaks.ViewModels
                 OpenAlSoftInstalled = AudioBackendHelper.ReadDeviceName(tdEngineIniPath) == AudioBackendHelper.OpenAlSoftDeviceName
                     || AudioBackendHelper.IsHrtfInstalled(gameDirectoryPath),
                 Runtime = RemixRuntimeHelper.Detect(binaries),
+                PhysXUpgrade = PhysXUpgradeHelper.Detect(binaries),
             };
         }
 
@@ -368,6 +370,28 @@ namespace MirrorsEdgeTweaks.ViewModels
                     RemixRuntimeHelper.Remove(context.Binaries);
                     DxvkHelper.DeleteFloatDepthOnlyConf(context.Binaries);
                 });
+            }
+
+            if (context.PhysXUpgrade is not (PhysXUpgradeState.NotInstalled or PhysXUpgradeState.OtherMod))
+                await RemovePhysXUpgradeAsync(context, report);
+        }
+
+        private async Task RemovePhysXUpgradeAsync(RestoreContext context, RestoreSettingsReport report)
+        {
+            const string UpgradeName = "the PhysX SSE2 Upgrade";
+            try
+            {
+                if (await Task.Run(() => PhysXUpgradeHelper.HasUsableBackup(context.Binaries)))
+                    await Task.Run(() => PhysXUpgradeHelper.Uninstall(context.Binaries, null));
+                else
+                    await RunDownloadAndExtractAsync(_download, _fileService, _assetUrls.For(PhysXUpgradeHelper.StockAssetFileName),
+                        context.Binaries, "the original PhysX files",
+                        customExtract: (zipPath, _) => Task.Run(() => PhysXUpgradeHelper.Uninstall(context.Binaries, zipPath)));
+                report.Removed.Add(UpgradeName);
+            }
+            catch (Exception ex)
+            {
+                report.AddFailure($"Could not remove {UpgradeName}.", ex);
             }
         }
 

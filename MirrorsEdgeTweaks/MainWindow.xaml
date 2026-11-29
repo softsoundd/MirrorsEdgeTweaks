@@ -951,29 +951,24 @@
                                 </ComboBox>
                             </controls:SettingRow>
 
-                            <Grid Margin="0,15,0,0">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="190"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="PhysX FPS:" VerticalAlignment="Center"
-                                           FontWeight="Bold" Margin="0,0,20,0"/>
-                                <TextBox Grid.Column="1" 
-                                         VerticalAlignment="Center"
-                                         Style="{StaticResource MaterialDesignTextBox}"
-                                         Text="{Binding Graphics.PhysXFpsInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                                <Button Grid.Column="2" Content="Apply"
-                                        Style="{StaticResource MaterialDesignRaisedButton}"
-                                        Margin="10,0,0,0"
-                                        Command="{Binding Graphics.ApplyPhysXFpsCommand}"/>
-                                <Button Grid.Column="3" Style="{StaticResource MaterialDesignIconButton}"
-                                        Margin="5,0,0,0"
-                                        Command="{Binding Graphics.ShowInfoCommand}" CommandParameter="PhysXFps">
-                                    <materialDesign:PackIcon Kind="Information" />
-                                </Button>
-                            </Grid>
+                            <controls:SettingRow Margin="0,15,0,0" Label="PhysX Upgrade:" InfoCommand="{Binding Graphics.ShowInfoCommand}" InfoParameter="PhysXUpgrade">
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="Install"
+                                            Command="{Binding Graphics.InstallPhysXUpgradeCommand}"
+                                            Style="{StaticResource MaterialDesignRaisedButton}" Margin="0,0,10,0"/>
+                                    <Button Content="Uninstall"
+                                            Command="{Binding Graphics.UninstallPhysXUpgradeCommand}"
+                                            Style="{StaticResource MaterialDesignOutlinedButton}"/>
+                                    <Border Background="{DynamicResource MaterialDesignCardBackground}"
+                                            BorderBrush="{DynamicResource MaterialDesignDivider}"
+                                            BorderThickness="1" CornerRadius="4" Padding="8,2" Margin="10,0,0,0"
+                                            VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Graphics.PhysXUpgradeStatus}"
+                                                   FontSize="12" FontWeight="SemiBold"
+                                                   Foreground="{Binding Graphics.PhysXUpgradeStatusForeground}"/>
+                                    </Border>
+                                </StackPanel>
+                            </controls:SettingRow>
 
                             </StackPanel>
 

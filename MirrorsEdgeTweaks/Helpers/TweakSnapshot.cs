@@ -24,7 +24,6 @@ namespace MirrorsEdgeTweaks.Helpers
         public string? GamepadButtonType { get; set; }
         public bool HasLoadLastCheckpointKeybind { get; set; }
         public bool HasRestartTimeTrialKeybind { get; set; }
-        public int? PhysXFps { get; set; }
         public bool ConsoleInstalled { get; set; }
         public bool HighResFix { get; set; }
         public bool ReversedDepth { get; set; }

@@ -74,8 +74,6 @@ namespace MirrorsEdgeTweaks.ViewModels
         [ObservableProperty] private string _fpsLimitStatus = "N/A";
         [ObservableProperty] private Brush _fpsLimitStatusForeground = Brushes.Gray;
 
-        [ObservableProperty] private string _physXFpsInput = "";
-
         [ObservableProperty] private string _minLodText = "";
         [ObservableProperty] private string _maxLodText = "";
         [ObservableProperty] private string _lodBiasText = "";
@@ -801,85 +799,6 @@ namespace MirrorsEdgeTweaks.ViewModels
                 FpsLimitStatus = "N/A";
                 FpsLimitStatusForeground = Brushes.Gray;
             }
-        }
-
-        [RelayCommand]
-        private Task ApplyPhysXFps() => RunApplyAsync(ApplyPhysXFpsCore);
-
-        private async Task ApplyPhysXFpsCore()
-        {
-            var gameDir = _session.Config.GameDirectoryPath;
-            if (string.IsNullOrEmpty(gameDir))
-            {
-                _dialogService.ShowMessage("Error", "Please select a valid game directory first.", DialogMessageType.Error);
-                return;
-            }
-
-            string input = (PhysXFpsInput ?? "").Trim();
-
-            if (string.IsNullOrEmpty(input))
-            {
-                _dialogService.ShowMessage("Error", "Enter a PhysX FPS value.", DialogMessageType.Error);
-                return;
-            }
-
-            if (!int.TryParse(input, out int physxFps))
-            {
-                _dialogService.ShowMessage("Error", "Enter a valid PhysX FPS value between 50 and 300.", DialogMessageType.Error);
-                return;
-            }
-
-            if (physxFps < 50)
-            {
-                _dialogService.ShowMessage("Error", "PhysX frame rate cannot be less than 50.", DialogMessageType.Error);
-                return;
-            }
-
-            if (physxFps > 300)
-            {
-                _dialogService.ShowMessage("Error", "PhysX frame rate cannot be greater than 300.", DialogMessageType.Error);
-                return;
-            }
-
-            _gameStatus.IsUiEnabled = false;
-            _downloadProgress.IsDownloadProgressVisible = true;
-            _downloadProgress.IsDownloadProgressIndeterminate = true;
-            _gameStatus.Status = "Applying PhysX FPS settings...";
-
-            try
-            {
-                await Task.Run(() => PhysXTimingPatcher.Apply(gameDir, physxFps));
-                _gameStatus.Status = "Ready.";
-                await _dialogService.ShowMessageAsync("Success", $"PhysX FPS set to {physxFps}.", DialogMessageType.Success);
-            }
-            catch (Exception ex)
-            {
-                _gameStatus.Status = "Failed to apply PhysX FPS.";
-                await _dialogService.ShowErrorAsync("Could not apply PhysX FPS.", ex);
-            }
-            finally
-            {
-                _downloadProgress.IsDownloadProgressVisible = false;
-                _downloadProgress.IsDownloadProgressIndeterminate = false;
-                _gameStatus.IsUiEnabled = true;
-            }
-        }
-
-        public void RefreshPhysXFps()
-        {
-            int? fps = PhysXTimingPatcher.Read(_session.Config.GameDirectoryPath);
-            if (fps.HasValue)
-                PhysXFpsInput = fps.Value.ToString();
-        }
-
-        // Reads the PhysX timing value off the UI thread, then applies it on the UI thread,
-        // so the status bar's progress bar keeps animating during startup.
-        public async Task RefreshPhysXFpsAsync()
-        {
-            var gameDir = _session.Config.GameDirectoryPath;
-            int? fps = await Task.Run(() => PhysXTimingPatcher.Read(gameDir));
-            if (fps.HasValue)
-                PhysXFpsInput = fps.Value.ToString();
         }
 
         [RelayCommand]

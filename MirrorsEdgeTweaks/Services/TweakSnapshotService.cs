@@ -62,7 +62,6 @@ namespace MirrorsEdgeTweaks.Services
                     null => null,
                 },
                 GamepadButtonType = GamepadButtonPatcher.ReadIsPs3(gameDir) == true ? "ps3" : "xbox",
-                PhysXFps = PhysXTimingPatcher.Read(gameDir),
                 ConsoleInstalled = File.Exists(Path.Combine(cookedPc, "MirrorsEdgeConsole.u")),
                 HighResFix = _uiScaling.IsUIScalingActive(gameDir) || intent.HasFlag(LegacyIntent.HighResFix),
                 ReversedDepth = ReversedDepthPatcher.GetState(Path.Combine(gameDir, "Binaries", "MirrorsEdge.exe"))
@@ -132,13 +131,8 @@ namespace MirrorsEdgeTweaks.Services
             if (fullPrompts)
                 await Step(result, "Gamepad prompt mode", () => ApplyPs3Prompts(cookedPc));
 
-            if (scope.HasFlag(TweakScope.Engine))
-            {
-                if (snapshot.Fov != null)
-                    await Step(result, "FOV patches", () => EnginePatcher.Reconcile(enginePath));
-                if (snapshot.PhysXFps is { } fps && PhysXTimingPatcher.Read(gameDir) != fps)
-                    await Step(result, "PhysX simulation rate", () => PhysXTimingPatcher.Apply(gameDir, fps));
-            }
+            if (scope.HasFlag(TweakScope.Engine) && snapshot.Fov != null)
+                await Step(result, "FOV patches", () => EnginePatcher.Reconcile(enginePath));
 
             if (scope.HasFlag(TweakScope.Exe))
             {

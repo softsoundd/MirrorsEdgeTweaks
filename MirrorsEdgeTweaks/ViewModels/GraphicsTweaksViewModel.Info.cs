@@ -66,14 +66,14 @@ namespace MirrorsEdgeTweaks.ViewModels
                 "PhysX provides additional physics effects such as detailed debris and cloth simulations, and spawns extra physics props.\n\n" +
                 "Note: PhysX in Mirror's Edge is hardware accelerated only on CUDA-ready NVIDIA GPUs."),
 
-            ["PhysXFps"] = ("PhysX FPS Information",
-                "Applies a PhysX FPS value to cloth simulations (flags, construction tarps, strip curtain doors, etc.). Accepts a minimum of 50 FPS and a maximum of 300 FPS. No effect if PhysX is disabled.\n\n" +
-                "Cloth simulations in Mirror's Edge run at a rate independent of the game's frame rate. By default, Mirror's Edge uses 50 FPS " +
-                "for PhysX cloth, which can appear choppy when using reaction time or when running above the 62 FPS limit.\n\n" +
-                "Suggestions:\n\n" +
-                "• At the default 62 FPS limit, set PhysX FPS to 62 to match the simulation rate with the game's frame rate. " +
-                "This effectively removes the frame pacing appearance of PhysX cloth.\n\n" +
-                "• At uncapped FPS, set this value to whatever you want (maximum 300 FPS)."),
+            ["PhysXUpgrade"] = ("PhysX SSE2 Upgrade Information",
+                "Runs Mirror's Edge on NVIDIA's PhysX 2.8.4 runtime instead of the 2.8.0 runtime it shipped with. " +
+                "The newer runtime's CPU physics use SSE2 instead of the legacy x87 FPU, which removes large frame rate drops in PhysX-heavy scenes.\n\n" +
+                "The upgrade also fixes:\n\n" +
+                "• The game freezing after Alt+Tab or windowed/resolution changes while PhysX is enabled.\n\n" +
+                "• Cloth physics behaving differently and its timestep not matching the frame rate at higher frame rates. Cloth now behaves the same at every frame rate.\n\n" +
+                "• Levels that have misconfigured PhysX emitters spawning (e.g. Stormdrains), even when PhysX is disabled, would result in PhysX running on the CPU even if an NVIDIA GPU was present. " +
+                "Since this upgrade makes the CPU path run much faster, this misconfiguration is basically no longer an issue."),
 
             ["RenderResolution"] = ("Render Resolution Information",
                 "Controls the internal rendering resolution relative to your display output.\n\n" +

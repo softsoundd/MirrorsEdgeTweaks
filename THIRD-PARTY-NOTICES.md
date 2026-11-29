@@ -108,6 +108,16 @@ authors and is subject to its own license terms.
 - License: MIT (Sentry Native) and Apache-2.0 (Crashpad)
 - Usage: `crashpad_handler.exe` and `crashpad_wer.dll` in `Binaries\.trex`, which RTX Remix NGX uses to write crash reports.
 
+### NVIDIA PhysX runtime (PhysX SSE2 Upgrade)
+- Author: NVIDIA Corporation
+- Source: NVIDIA PhysX SDK 2.8.4.6 redistributable runtime
+- License: Redistributed unmodified, as the NVIDIA PhysX SDK 2.8.x license permits for PhysX applications.
+- Usage: The PhysX SSE2 Upgrade installs `PhysXLoader_284.dll` (NVIDIA's `PhysXLoader.dll` 2.8.4.6, renamed),
+  `PhysXCore.dll`, `PhysXCooking.dll` and `cudart32_30_9.dll` (the CUDA 3.0 runtime that the core imports) in `Binaries`.
+  `PhysXStockRestore.zip`, which Tweaks downloads to uninstall the upgrade when no usable backup of the stock files is found,
+  holds the game's original PhysX 2.8.0.7 `PhysXLoader.dll` and `PhysXCore.dll`.
+- Attribution: NVIDIA and PhysX are trademarks and/or registered trademarks of NVIDIA Corporation in the U.S. and/or other countries.
+
 ---
 
 ## File formats

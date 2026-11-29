@@ -82,7 +82,7 @@ namespace MirrorsEdgeTweaks.Helpers
 
             // The staging folder sits in the game directory, so moving its files into Binaries renames them rather than copying them.
             string staging = Path.Combine(gameDirectory, StagingDirectoryName);
-            DeleteDirectory(staging);
+            ReadOnlyFileHelper.DeleteDirectory(staging);
 
             try
             {
@@ -99,7 +99,7 @@ namespace MirrorsEdgeTweaks.Helpers
             finally
             {
                 // A failed cleanup must not hide the install's own error, and the next install removes the folder.
-                try { DeleteDirectory(staging); }
+                try { ReadOnlyFileHelper.DeleteDirectory(staging); }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
             }
         }
@@ -150,8 +150,8 @@ namespace MirrorsEdgeTweaks.Helpers
         // Keeps dxvk.conf, the settings saved from the Remix menu in rtx.conf and user.conf, and the runtime's logs in rtx-remix.
         public static void Remove(string binariesDirectory)
         {
-            DeleteFile(Path.Combine(binariesDirectory, "d3d9.dll"));
-            DeleteFile(Path.Combine(binariesDirectory, "NvRemixLauncher32.exe"));
+            ReadOnlyFileHelper.DeleteFile(Path.Combine(binariesDirectory, "d3d9.dll"));
+            ReadOnlyFileHelper.DeleteFile(Path.Combine(binariesDirectory, "NvRemixLauncher32.exe"));
             DeleteRuntimeDirectory(binariesDirectory);
         }
 
@@ -195,48 +195,18 @@ namespace MirrorsEdgeTweaks.Helpers
         private static bool HasEntry(ZipArchive archive, string fullName) =>
             archive.Entries.Any(entry => entry.FullName.Replace('\\', '/').Equals(fullName, StringComparison.OrdinalIgnoreCase));
 
-        private static void DeleteFile(string path)
-        {
-            var file = new FileInfo(path);
-            if (!file.Exists)
-                return;
-            if (file.IsReadOnly)
-                file.IsReadOnly = false;
-            file.Delete();
-        }
-
         private static UserFacingException OtherWrapperException() => new(
             "Another mod's d3d9.dll (for example ReShade) is in the game's Binaries folder. Please remove it and try again.");
 
         private static void DeleteRuntimeDirectory(string binariesDirectory) =>
-            DeleteDirectory(Path.Combine(binariesDirectory, RuntimeDirectoryName));
-
-        // Directory.Delete cannot delete a read-only file or folder.
-        private static void DeleteDirectory(string path)
-        {
-            var directory = new DirectoryInfo(path);
-            if (!directory.Exists)
-                return;
-
-            foreach (FileSystemInfo entry in directory.EnumerateFileSystemInfos("*", SearchOption.AllDirectories).Append(directory))
-            {
-                if ((entry.Attributes & FileAttributes.ReadOnly) != 0)
-                    entry.Attributes &= ~FileAttributes.ReadOnly;
-            }
-            directory.Delete(recursive: true);
-        }
+            ReadOnlyFileHelper.DeleteDirectory(Path.Combine(binariesDirectory, RuntimeDirectoryName));
 
         // Merges source into destination, replacing the files that destination already holds, even read-only ones.
         private static void MoveContents(string source, string destination)
         {
             Directory.CreateDirectory(destination);
             foreach (string file in Directory.GetFiles(source))
-            {
-                var target = new FileInfo(Path.Combine(destination, Path.GetFileName(file)));
-                if (target.Exists && target.IsReadOnly)
-                    target.IsReadOnly = false;
-                File.Move(file, target.FullName, overwrite: true);
-            }
+                ReadOnlyFileHelper.MoveOverwriting(file, Path.Combine(destination, Path.GetFileName(file)));
 
             foreach (string directory in Directory.GetDirectories(source))
             {

@@ -33,7 +33,7 @@ If you like what I do and would like to support my work, please consider visitin
 - Unlocked aspect ratios with HOR+/VERT+ scaling
 - High-res UI fix for resolutions greater than 1080p
 - Highly configurable graphics settings
-- Adjustable PhysX cloth simulation rates
+- PhysX SSE2 Upgrade installer (PhysX 2.8.4 runtime with faster CPU physics, Alt+Tab freeze fix and framerate-independent cloth)
 
 **Other Tweaks**
 
@@ -106,6 +106,7 @@ dotnet test --configuration Release --explicit only
 - **[OpenAL Soft](https://github.com/kcat/openal-soft)** by Chris Robinson (kcat) - Audio backend upgrade
 - **[DXVK](https://github.com/doitsujin/dxvk)** by Philip Rebohle (doitsujin) - Provides the 32-bit float depth for the Z-fighting fix
 - **[RTX Remix](https://github.com/NVIDIAGameWorks/dxvk-remix)** by NVIDIA, through the [dxvk-remix-mirrorsedge](https://github.com/softsoundd/dxvk-remix-mirrorsedge) fork - Passes the game's rendering through to DLSS, frame generation, XeSS and AMD FSR
+- **Mirror's Edge PhysX SSE2 Upgrade**, with the **NVIDIA PhysX SDK 2.8.4** runtime by NVIDIA - Runs the game on PhysX 2.8.4 for faster physics and frame rate fixes
 - **[CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet)** by the .NET Foundation - MVVM framework
 - **[Microsoft.Extensions.DependencyInjection](https://github.com/dotnet/runtime)** by Microsoft - Dependency injection container
 - **[Microsoft.Xaml.Behaviors.Wpf](https://github.com/microsoft/XamlBehaviorsWpf)** by Microsoft - XAML behaviors for WPF

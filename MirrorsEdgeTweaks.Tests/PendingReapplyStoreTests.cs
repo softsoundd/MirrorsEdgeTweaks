@@ -25,7 +25,6 @@ namespace MirrorsEdgeTweaks.Tests
                 HasLoadLastCheckpointKeybind = true,
                 HasRestartTimeTrialKeybind = true,
                 Fov = 105.5f,
-                PhysXFps = 120,
                 ConsoleInstalled = true,
                 HighResFix = true,
                 ReversedDepth = true,

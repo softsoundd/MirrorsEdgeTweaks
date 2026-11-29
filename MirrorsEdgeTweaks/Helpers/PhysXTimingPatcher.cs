@@ -5,33 +5,49 @@ using UELib.Core;
 
 namespace MirrorsEdgeTweaks.Helpers
 {
-    // Reads and patches the PhysX cloth simulation timing in Engine.u.
-    // The TimeStep of WorldInfo's CompartmentTimingCloth and SkeletalMesh's ClothIterations are written as bytes in their default objects.
+    // Restores the cloth TimeStep of WorldInfo's CompartmentTimingCloth and SkeletalMesh's ClothIterations in their Engine.u default objects.
+    // The PhysX SSE2 Upgrade scales cloth from these values, which it expects at their stock settings.
     public static class PhysXTimingPatcher
     {
+        private const float StockClothTimeStep = 0.02f;
+        private const int StockClothIterations = 5;
+
         private static string GetEnginePackagePath(string gameDirectoryPath) =>
             Path.Combine(gameDirectoryPath, "TdGame", "CookedPC", "Engine.u");
 
+        // Returns true when it changed Engine.u.
         // Both value offsets are found before the single write, so a failure cannot leave Engine.u with only one of the two values.
-        public static void Apply(string gameDirectoryPath, int physxFps)
+        public static bool RestoreStock(string gameDirectoryPath)
         {
             string enginePackagePath = GetEnginePackagePath(gameDirectoryPath);
+            var (timeStepValueOffset, clothIterationsValueOffset) = LocateValueOffsets(enginePackagePath);
+            var (timeStep, clothIterations) = ReadValues(enginePackagePath, timeStepValueOffset, clothIterationsValueOffset);
+            if (timeStep == StockClothTimeStep && clothIterations == StockClothIterations)
+                return false;
 
+            PatchUtility.PatchPreservingAttributes(enginePackagePath,
+            [
+                (timeStepValueOffset, BitConverter.GetBytes(StockClothTimeStep)),
+                (clothIterationsValueOffset, BitConverter.GetBytes(StockClothIterations)),
+            ]);
+            return true;
+        }
+
+        private static (float TimeStep, int ClothIterations) ReadValues(string enginePackagePath, long timeStepValueOffset, long clothIterationsValueOffset) =>
+            (BitConverter.ToSingle(UePackageLocator.ReadRange(enginePackagePath, timeStepValueOffset, sizeof(float))),
+             BitConverter.ToInt32(UePackageLocator.ReadRange(enginePackagePath, clothIterationsValueOffset, sizeof(int))));
+
+        // The package reader is disposed before returning, because Windows refuses to replace a file while a handle is open on it.
+        private static (long TimeStep, long ClothIterations) LocateValueOffsets(string enginePackagePath)
+        {
             if (!File.Exists(enginePackagePath))
             {
                 throw new FileNotFoundException("Engine.u file not found. Please ensure your game directory is correct.");
             }
 
-            float physxTimestep = 1.0f / physxFps;
-
-            // Fewer iterations at higher rates keep the cloth simulation roughly consistent.
-            int physxIterations = (int)(-0.016 * physxFps + 5.8);
-
             long timeStepValueOffset;
             long clothIterationsValueOffset;
 
-            // The package reader must be disposed before the file is rewritten,
-            // because Windows refuses to replace a file while another handle is open on it.
             using (var package = UnrealLoader.LoadPackage(enginePackagePath, FileAccess.Read))
             {
                 package?.InitializePackage();
@@ -63,45 +79,7 @@ namespace MirrorsEdgeTweaks.Helpers
                 throw new InvalidOperationException("Failed to locate ClothIterations property in Engine.u");
             }
 
-            PatchUtility.PatchPreservingAttributes(enginePackagePath,
-            [
-                (timeStepValueOffset, BitConverter.GetBytes(physxTimestep)),
-                (clothIterationsValueOffset, BitConverter.GetBytes(physxIterations)),
-            ]);
-        }
-
-        public static int? Read(string? gameDirectoryPath)
-        {
-            if (string.IsNullOrEmpty(gameDirectoryPath))
-                return null;
-
-            try
-            {
-                string enginePackagePath = GetEnginePackagePath(gameDirectoryPath);
-
-                if (!File.Exists(enginePackagePath))
-                    return null;
-
-                using var lease = GameFileReadScope.OpenPackage(enginePackagePath);
-                var package = lease.Package;
-
-                UObject? worldInfoDefault = FindDefaultObject(package, "WorldInfo");
-                if (worldInfoDefault == null)
-                    return null;
-
-                long timeStepValueOffset = LocateValueOffset(enginePackagePath, package, worldInfoDefault, "TimeStep", occurrence: 4);
-                if (timeStepValueOffset < 0)
-                    return null;
-
-                float timestep = BitConverter.ToSingle(UePackageLocator.ReadRange(enginePackagePath, timeStepValueOffset, sizeof(float)));
-                if (timestep > 0)
-                    return (int)Math.Round(1.0f / timestep);
-            }
-            catch
-            {
-            }
-
-            return null;
+            return (timeStepValueOffset, clothIterationsValueOffset);
         }
 
         // Returns the class's default object.

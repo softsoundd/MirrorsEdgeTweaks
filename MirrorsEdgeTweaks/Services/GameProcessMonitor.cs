@@ -51,7 +51,8 @@ namespace MirrorsEdgeTweaks.Services
             RunningStateChanged?.Invoke(running);
         }
 
-        private static bool IsProcessRunning()
+        // Checks the running processes immediately, for callers about to change files that the game holds open.
+        public static bool IsProcessRunning()
         {
             Process[] processes = Process.GetProcessesByName(ProcessName);
             try

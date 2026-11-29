@@ -174,7 +174,13 @@ namespace MirrorsEdgeTweaks.ViewModels
         }
 
         public async Task ProcessGameDirectoryAsync(string path) =>
-            await Session.ApplyGate.RunAsync(() => ProcessGameDirectoryCoreAsync(path));
+            await Session.ApplyGate.RunAsync(async () =>
+            {
+                await ProcessGameDirectoryCoreAsync(path);
+
+                // Restore Settings reloads without this offer, because its summary reports what it could not remove.
+                await Graphics.OfferPhysXUpgradeRepairAsync();
+            });
 
         private async Task ProcessGameDirectoryCoreAsync(string path, bool checkLegacyChanges = true)
         {
@@ -286,7 +292,6 @@ namespace MirrorsEdgeTweaks.ViewModels
                 Init.RefreshTimeTrialCountdown();
                 Language.Refresh();
                 Audio.RefreshAudioBackendSetting();
-                await Graphics.RefreshPhysXFpsAsync();
                 await Input.RefreshUniformSensitivityAsync();
                 await Input.RefreshGamepadButtonsAsync();
                 await Init.RefreshSkipOnlineCheckAsync();
@@ -346,6 +351,9 @@ namespace MirrorsEdgeTweaks.ViewModels
 
             Graphics.FpsLimitStatus = "Checking...";
             Graphics.FpsLimitStatusForeground = Brushes.Gray;
+
+            Graphics.PhysXUpgradeStatus = "Checking...";
+            Graphics.PhysXUpgradeStatusForeground = Brushes.Gray;
         }
 
         private async Task RefreshStartupStatusIndicatorsAsync()
@@ -362,6 +370,7 @@ namespace MirrorsEdgeTweaks.ViewModels
             Graphics.RefreshToneMapper();
             await Graphics.RefreshReversedDepthAsync();
             await Graphics.RefreshRuntimeAsync();
+            await Graphics.RefreshPhysXUpgradeAsync();
 
             if (Session.PackagesLoaded)
             {
