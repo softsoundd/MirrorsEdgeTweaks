@@ -189,11 +189,6 @@ namespace MirrorsEdgeTweaks.ViewModels
                     type = DialogMessageType.Warning;
                     details ??= ErrorMessageHelper.Details(failure);
                 }
-                else
-                {
-                    message += "\n\nTweaks also patched the executable so that the sun haze and first-person shadows " +
-                        "stay in the right place in every upscaler mode.";
-                }
                 message += "\n\n" + RemixMenuHint;
             }
 
