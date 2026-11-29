@@ -63,7 +63,8 @@
         </DataTemplate>
     </Window.Resources>
 
-    <materialDesign:DialogHost Identifier="RootDialog">
+    <!-- Restoring focus when a dialog closes would scroll the tab back to the last focused control. -->
+    <materialDesign:DialogHost Identifier="RootDialog" IsRestoreFocusDisabled="True">
     <Grid Margin="10">
         <Grid x:Name="ContentRoot">
         <Grid.RowDefinitions>
