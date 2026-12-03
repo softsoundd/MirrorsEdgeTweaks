@@ -2,7 +2,8 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options"
-             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:helpers="clr-namespace:MirrorsEdgeTweaks.Helpers">
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -16,6 +17,9 @@
             </ResourceDictionary.MergedDictionaries>
 
             <BooleanToVisibilityConverter x:Key="BoolToVis" />
+            <helpers:IndexEnabledConverter x:Key="IndexEnabled" />
+            <helpers:InverseBooleanConverter x:Key="InverseBool" />
+            <helpers:DisabledIndexToVisibilityConverter x:Key="DisabledIndexToVis" />
 
             <SolidColorBrush x:Key="PrimaryHueMidBrush" Color="#f44336" po:Freeze="True" />
             <SolidColorBrush x:Key="PrimaryHueMidForegroundBrush" Color="#FFFFFF" po:Freeze="True" />

@@ -211,16 +211,12 @@ namespace MirrorsEdgeTweaks.ViewModels
 
                 bool enableDelay = value == 0;
 
-                if (!enableDelay)
+                if (!enableDelay && !_unlockedConfigs.IsPatched)
                 {
-                    bool isPatched = _unlockedConfigs.UnlockedConfigsStatus == "Patched";
-                    if (!isPatched)
-                    {
-                        _dialogService.ShowMessage("Warning",
-                            "The 'Unlocked Configs' patch in 'Game Tweaks' is not applied. " +
-                            "Apply it before launching with the main menu delay disabled.",
-                            DialogMessageType.Warning);
-                    }
+                    _dialogService.ShowMessage("Warning",
+                        "The 'Unlocked Configs' patch in 'Game Tweaks' is not applied. " +
+                        "Apply it before launching with the main menu delay disabled.",
+                        DialogMessageType.Warning);
                 }
 
                 await Task.Run(() =>
@@ -349,16 +345,12 @@ namespace MirrorsEdgeTweaks.ViewModels
                     _ => "3"
                 };
 
-                if (value != 0)
+                if (value != 0 && !_unlockedConfigs.IsPatched)
                 {
-                    bool isPatched = _unlockedConfigs.UnlockedConfigsStatus == "Patched";
-                    if (!isPatched)
-                    {
-                        _dialogService.ShowMessage("Warning",
-                            "The 'Unlocked Configs' patch in 'Game Tweaks' is not applied. " +
-                            "Apply it before launching with a custom time trial countdown.",
-                            DialogMessageType.Warning);
-                    }
+                    _dialogService.ShowMessage("Warning",
+                        "The 'Unlocked Configs' patch in 'Game Tweaks' is not applied. " +
+                        "Apply it before launching with a custom time trial countdown.",
+                        DialogMessageType.Warning);
                 }
 
                 await Task.Run(() =>

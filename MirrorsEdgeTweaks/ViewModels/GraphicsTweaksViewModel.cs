@@ -473,16 +473,12 @@ namespace MirrorsEdgeTweaks.ViewModels
                 bool enabled = newValue == 0;
                 _graphics.ApplyStreakEffect(defaultHudEffectsPath, enabled);
 
-                if (!enabled)
+                if (!enabled && !_unlockedConfigs.IsPatched)
                 {
-                    bool isPatched = _unlockedConfigs.UnlockedConfigsStatus == "Patched";
-                    if (!isPatched)
-                    {
-                        _dialogService.ShowMessage("Warning",
-                            "The 'Unlocked Configs' patch in 'Game Tweaks' is not applied. " +
-                            "Apply it before launching with the streak effect disabled.",
-                            DialogMessageType.Warning);
-                    }
+                    _dialogService.ShowMessage("Warning",
+                        "The 'Unlocked Configs' patch in 'Game Tweaks' is not applied. " +
+                        "Apply it before launching with the streak effect disabled.",
+                        DialogMessageType.Warning);
                 }
             }
             catch (Exception ex)

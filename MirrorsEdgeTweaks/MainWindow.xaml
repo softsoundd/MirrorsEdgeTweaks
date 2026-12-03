@@ -61,6 +61,14 @@
                 </ComboBox>
             </controls:SettingRow>
         </DataTemplate>
+
+        <Style x:Key="DependentSettingNote" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontStyle" Value="Italic"/>
+            <Setter Property="Foreground" Value="Gray"/>
+            <Setter Property="Margin" Value="190,5,0,0"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
     </Window.Resources>
 
     <!-- Restoring focus when a dialog closes would scroll the tab back to the last focused control. -->
@@ -860,6 +868,7 @@
                                         Minimum="25" Maximum="200" 
                                         TickFrequency="1" IsSnapToTickEnabled="True"
                                         VerticalAlignment="Center"
+                                        IsEnabled="{Binding Graphics.IsRemixNgxInstalled, Converter={StaticResource InverseBool}}"
                                         Value="{Binding Graphics.RenderResolutionPercent, Mode=TwoWay}"/>
                                 <TextBlock Grid.Column="2" 
                                            Text="{Binding Graphics.RenderResolutionPercent, StringFormat={}{0:F0}%}" VerticalAlignment="Center" Margin="10,0,0,0" MinWidth="45"/>
@@ -871,11 +880,7 @@
                             </Grid>
 
                             <TextBlock Text="Note: While RTX Remix NGX is installed, its upscaler sets the render resolution instead, so this setting has no effect."
-                                       FontSize="12"
-                                       FontStyle="Italic"
-                                       Foreground="Gray"
-                                       Margin="190,5,0,0"
-                                       TextWrapping="Wrap"
+                                       Style="{StaticResource DependentSettingNote}"
                                        Visibility="{Binding Graphics.IsRemixNgxInstalled, Converter={StaticResource BoolToVis}}"/>
 
                             <controls:SettingRow Margin="0,15,0,0" Label="VSync:" InfoCommand="{Binding Graphics.ShowInfoCommand}" InfoParameter="VSync">
@@ -927,7 +932,9 @@
                             </StackPanel>
 
                             <controls:SettingRow Margin="0,15,0,0" Label="Anti-Aliasing:" InfoCommand="{Binding Graphics.ShowInfoCommand}" InfoParameter="AntiAliasing">
-                                <ComboBox Style="{StaticResource MaterialDesignComboBox}" SelectedIndex="{Binding Graphics.AntiAliasingIndex, Mode=TwoWay}">
+                                <ComboBox Style="{StaticResource MaterialDesignComboBox}"
+                                          IsEnabled="{Binding Graphics.IsRemixNgxInstalled, Converter={StaticResource InverseBool}}"
+                                          SelectedIndex="{Binding Graphics.AntiAliasingIndex, Mode=TwoWay}">
                                     <ComboBoxItem Content="Off"/>
                                     <ComboBoxItem Content="2x"/>
                                     <ComboBoxItem Content="4x"/>
@@ -938,11 +945,7 @@
                             </controls:SettingRow>
 
                             <TextBlock Text="Note: This setting has no effect while RTX Remix NGX is installed, because its upscalers handle anti-aliasing instead."
-                                       FontSize="12"
-                                       FontStyle="Italic"
-                                       Foreground="Gray"
-                                       Margin="190,5,0,0"
-                                       TextWrapping="Wrap"
+                                       Style="{StaticResource DependentSettingNote}"
                                        Visibility="{Binding Graphics.IsRemixNgxInstalled, Converter={StaticResource BoolToVis}}"/>
 
                             <controls:SettingRow Margin="0,15,0,0" Label="PhysX:" InfoCommand="{Binding Graphics.ShowInfoCommand}" InfoParameter="PhysX">
@@ -1090,9 +1093,13 @@
                             <controls:SettingRow Margin="0,15,0,0" Label="Streak Effect:" InfoCommand="{Binding Graphics.ShowInfoCommand}" InfoParameter="StreakEffect">
                                 <ComboBox Style="{StaticResource MaterialDesignComboBox}" SelectedIndex="{Binding Graphics.StreakEffectIndex, Mode=TwoWay}">
                                     <ComboBoxItem Content="Enabled"/>
-                                    <ComboBoxItem Content="Disabled"/>
+                                    <ComboBoxItem Content="Disabled" IsEnabled="{Binding UnlockedConfigs.IsPatched}"/>
                                 </ComboBox>
                             </controls:SettingRow>
+
+                            <TextBlock Text="Note: Disabling requires the 'Unlocked Configs' patch in the 'Game Tweaks' section."
+                                       Style="{StaticResource DependentSettingNote}"
+                                       Visibility="{Binding UnlockedConfigs.IsPatchIncomplete, Converter={StaticResource BoolToVis}}"/>
 
                             <controls:SettingRow Margin="0,15,0,0" Label="Bloom &amp; DoF:" InfoCommand="{Binding Graphics.ShowInfoCommand}" InfoParameter="BloomDoF">
                                 <ComboBox Style="{StaticResource MaterialDesignComboBox}" SelectedIndex="{Binding Graphics.BloomDoF.Index, Mode=TwoWay}">
@@ -1123,11 +1130,17 @@
                             </controls:SettingRow>
 
                             <controls:SettingRow Margin="0,15,0,0" Label="HQ Dynamic Shadows:" InfoCommand="{Binding Graphics.ShowInfoCommand}" InfoParameter="HqDynamicShadows">
-                                <ComboBox Style="{StaticResource MaterialDesignComboBox}" SelectedIndex="{Binding Graphics.HqDynamicShadows.Index, Mode=TwoWay}">
+                                <ComboBox Style="{StaticResource MaterialDesignComboBox}"
+                                          IsEnabled="{Binding Graphics.DynamicShadows.Index, Converter={StaticResource IndexEnabled}}"
+                                          SelectedIndex="{Binding Graphics.HqDynamicShadows.Index, Mode=TwoWay}">
                                     <ComboBoxItem Content="Enabled"/>
                                     <ComboBoxItem Content="Disabled"/>
                                 </ComboBox>
                             </controls:SettingRow>
+
+                            <TextBlock Text="Note: This setting has no effect if dynamic shadows are disabled."
+                                       Style="{StaticResource DependentSettingNote}"
+                                       Visibility="{Binding Graphics.DynamicShadows.Index, Converter={StaticResource DisabledIndexToVis}}"/>
 
                             <controls:SettingRow Margin="0,15,0,0" Label="Lightmaps:" InfoCommand="{Binding Graphics.ShowInfoCommand}" InfoParameter="Lightmaps">
                                 <ComboBox Style="{StaticResource MaterialDesignComboBox}" SelectedIndex="{Binding Graphics.Lightmaps.Index, Mode=TwoWay}">
@@ -1137,11 +1150,17 @@
                             </controls:SettingRow>
 
                             <controls:SettingRow Margin="0,15,0,0" Label="HQ Lightmaps:" InfoCommand="{Binding Graphics.ShowInfoCommand}" InfoParameter="HqLightmaps">
-                                <ComboBox Style="{StaticResource MaterialDesignComboBox}" SelectedIndex="{Binding Graphics.HqLightmaps.Index, Mode=TwoWay}">
+                                <ComboBox Style="{StaticResource MaterialDesignComboBox}"
+                                          IsEnabled="{Binding Graphics.Lightmaps.Index, Converter={StaticResource IndexEnabled}}"
+                                          SelectedIndex="{Binding Graphics.HqLightmaps.Index, Mode=TwoWay}">
                                     <ComboBoxItem Content="Enabled"/>
                                     <ComboBoxItem Content="Disabled"/>
                                 </ComboBox>
                             </controls:SettingRow>
+
+                            <TextBlock Text="Note: This setting has no effect if lightmaps are disabled."
+                                       Style="{StaticResource DependentSettingNote}"
+                                       Visibility="{Binding Graphics.Lightmaps.Index, Converter={StaticResource DisabledIndexToVis}}"/>
 
                             <controls:SettingRow Margin="0,15,0,0" Label="Sun Haze:" InfoCommand="{Binding Graphics.ShowInfoCommand}" InfoParameter="SunHaze">
                                 <ComboBox Style="{StaticResource MaterialDesignComboBox}" SelectedIndex="{Binding Graphics.SunHaze.Index, Mode=TwoWay}">
@@ -1266,12 +1285,20 @@
                                     <TextBlock Text="Shaders" Style="{StaticResource SectionExpanderHeaderText}" />
                                 </Expander.Header>
 
+                            <StackPanel>
                             <controls:SettingRow Margin="0,15,0,0" Label="Tone Mapper:" InfoCommand="{Binding Graphics.ShowInfoCommand}" InfoParameter="ToneMapper">
-                                <ComboBox Style="{StaticResource MaterialDesignComboBox}" SelectedIndex="{Binding Graphics.ToneMapperIndex, Mode=TwoWay}">
+                                <ComboBox Style="{StaticResource MaterialDesignComboBox}"
+                                          IsEnabled="{Binding Graphics.ToneMapping.Index, Converter={StaticResource IndexEnabled}}"
+                                          SelectedIndex="{Binding Graphics.ToneMapperIndex, Mode=TwoWay}">
                                     <ComboBoxItem Content="Original"/>
                                     <ComboBoxItem Content="Faithful Luma"/>
                                 </ComboBox>
                             </controls:SettingRow>
+
+                            <TextBlock Text="Note: This setting has no effect while Tone Mapping is disabled."
+                                       Style="{StaticResource DependentSettingNote}"
+                                       Visibility="{Binding Graphics.ToneMapping.Index, Converter={StaticResource DisabledIndexToVis}}"/>
+                            </StackPanel>
 
                             </Expander>
                         </StackPanel>
@@ -1460,18 +1487,26 @@
                             <controls:SettingRow Margin="0,15,0,0" Label="Main Menu Delay:" Foreground="Black" InfoCommand="{Binding Init.ShowMainMenuDelayInfoCommand}">
                                 <ComboBox Style="{StaticResource MaterialDesignComboBox}" Foreground="Black" SelectedIndex="{Binding Init.MainMenuDelayIndex, Mode=TwoWay}">
                                     <ComboBoxItem Content="Enabled" Foreground="Black"/>
-                                    <ComboBoxItem Content="Disabled" Foreground="Black"/>
+                                    <ComboBoxItem Content="Disabled" Foreground="Black" IsEnabled="{Binding UnlockedConfigs.IsPatched}"/>
                                 </ComboBox>
                             </controls:SettingRow>
+
+                            <TextBlock Text="Note: Disabling requires the 'Unlocked Configs' patch in the 'Game Tweaks' section."
+                                       Style="{StaticResource DependentSettingNote}"
+                                       Visibility="{Binding UnlockedConfigs.IsPatchIncomplete, Converter={StaticResource BoolToVis}}"/>
                             
                             <controls:SettingRow Margin="0,15,0,0" Label="Time Trial Countdown:" Foreground="Black" InfoCommand="{Binding Init.ShowTimeTrialCountdownInfoCommand}">
                                 <ComboBox Style="{StaticResource MaterialDesignComboBox}" Foreground="Black" SelectedIndex="{Binding Init.TimeTrialCountdownIndex, Mode=TwoWay}">
                                     <ComboBoxItem Content="4 seconds (default)" Foreground="Black"/>
-                                    <ComboBoxItem Content="3 seconds ('Ready' message starts sooner)" Foreground="Black"/>
-                                    <ComboBoxItem Content="2 seconds (starts on 'Set' message)" Foreground="Black"/>
-                                    <ComboBoxItem Content="1 second (starts on 'Go' message)" Foreground="Black"/>
+                                    <ComboBoxItem Content="3 seconds ('Ready' message starts sooner)" Foreground="Black" IsEnabled="{Binding UnlockedConfigs.IsPatched}"/>
+                                    <ComboBoxItem Content="2 seconds (starts on 'Set' message)" Foreground="Black" IsEnabled="{Binding UnlockedConfigs.IsPatched}"/>
+                                    <ComboBoxItem Content="1 second (starts on 'Go' message)" Foreground="Black" IsEnabled="{Binding UnlockedConfigs.IsPatched}"/>
                                 </ComboBox>
                             </controls:SettingRow>
+
+                            <TextBlock Text="Note: Custom countdown times require the 'Unlocked Configs' patch in the 'Game Tweaks' section."
+                                       Style="{StaticResource DependentSettingNote}"
+                                       Visibility="{Binding UnlockedConfigs.IsPatchIncomplete, Converter={StaticResource BoolToVis}}"/>
 
                             <controls:SettingRow Margin="0,15,0,0" Label="Skip Online Check:" Foreground="Black" InfoCommand="{Binding Init.ShowSkipOnlineCheckInfoCommand}">
                                 <ComboBox Style="{StaticResource MaterialDesignComboBox}" Foreground="Black" SelectedIndex="{Binding Init.SkipOnlineIndex, Mode=TwoWay}">
