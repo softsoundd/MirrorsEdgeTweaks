@@ -23,6 +23,8 @@ namespace MirrorsEdgeTweaks.Services
 
         // A package whose file changed stays open until the scope ends or the file is invalidated, because a lease may still use it.
         private readonly List<(string Key, UnrealPackage Package)> _replacedPackages = new();
+        private (string Key, byte[] Data)? _inMemoryBytes;
+        private (string Key, ExeImage Image)? _inMemoryExe;
         private volatile bool _disposed;
 
         private GameFileReadScope()
@@ -42,15 +44,42 @@ namespace MirrorsEdgeTweaks.Services
             return scope;
         }
 
-        public static byte[] ReadAllBytes(string path) =>
-            Current is { } scope && scope.TryGet(scope._bytes, path, File.ReadAllBytes, out byte[]? data)
-                ? data
-                : File.ReadAllBytes(path);
+        // Creates a temporary scope backed by an in-memory executable image so status checks can inspect
+        // a freshly patched buffer before it is written to disk.
+        internal static IDisposable BeginInMemoryExe(string path, byte[] raw)
+        {
+            GameFileReadScope? previous = Ambient.Value;
+            var scope = new GameFileReadScope();
+            string key = Path.GetFullPath(path);
+            scope._inMemoryBytes = (key, raw);
+            scope._inMemoryExe = (key, new ExeImage(path, raw));
+            Ambient.Value = scope;
+            return new RestoringScope(scope, previous);
+        }
 
-        public static ExeImage ReadExe(string path) =>
-            Current is { } scope && scope.TryGet(scope._exes, path, scope.LoadExe, out ExeImage? image)
-                ? image
-                : new ExeImage(path, File.ReadAllBytes(path));
+        public static byte[] ReadAllBytes(string path)
+        {
+            if (Current is { } scope)
+            {
+                if (scope._inMemoryBytes is { } mem && KeyComparer.Equals(mem.Key, Path.GetFullPath(path)))
+                    return mem.Data;
+                if (scope.TryGet(scope._bytes, path, File.ReadAllBytes, out byte[]? data))
+                    return data;
+            }
+            return File.ReadAllBytes(path);
+        }
+
+        public static ExeImage ReadExe(string path)
+        {
+            if (Current is { } scope)
+            {
+                if (scope._inMemoryExe is { } mem && KeyComparer.Equals(mem.Key, Path.GetFullPath(path)))
+                    return mem.Image;
+                if (scope.TryGet(scope._exes, path, scope.LoadExe, out ExeImage? image))
+                    return image;
+            }
+            return new ExeImage(path, File.ReadAllBytes(path));
+        }
 
         // Inside a scope, headerOnly is ignored and the shared package is fully loaded.
         // Disposing the lease of a shared package leaves the package loaded until the scope ends.
@@ -167,6 +196,24 @@ namespace MirrorsEdgeTweaks.Services
 
             public void Dispose()
             {
+            }
+        }
+
+        private sealed class RestoringScope : IDisposable
+        {
+            private readonly GameFileReadScope _scope;
+            private readonly GameFileReadScope? _previous;
+
+            public RestoringScope(GameFileReadScope scope, GameFileReadScope? previous)
+            {
+                _scope = scope;
+                _previous = previous;
+            }
+
+            public void Dispose()
+            {
+                _scope.Dispose();
+                Ambient.Value = _previous;
             }
         }
     }
