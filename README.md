@@ -20,20 +20,24 @@ If you like what I do and would like to support my work, please consider visitin
 **Game Tweaks**
 
 - Developer console unlocker
+- TdGame version selector
+- Tweaks Scripts (custom UnrealScript package including cheats and trainer functions, Softimer, etc.)
 - Command line argument unlocker
 - Unlocked configs patch (a persistent alternative to [MEMLA](https://github.com/btbd/memla))
-- TdGame version selector
-- Tweaks Scripts installer (custom UnrealScript package including cheats and trainer functions, Softimer, etc.)
 - Game language switcher
 - OpenAL Soft audio upgrader + bespoke UE3 HRTF support
+- Modding/developer-friendly patches (restored logging, multi-instance launching)
 
 **Graphics Tweaks**
 
 - Persistent FOV with additional viewmodel and input fixes
 - Unlocked aspect ratios with HOR+/VERT+ scaling
 - High-res UI fix for resolutions greater than 1080p
+- Z-fighting fix (distant texture flickering removed)
 - Highly configurable graphics settings
-- PhysX SSE2 Upgrade installer (PhysX 2.8.4 runtime with faster CPU physics, Alt+Tab freeze fix and framerate-independent cloth)
+- DLSS, DLAA, XeSS and AMD FSR upscaling, DLSS and AMD FSR frame generation, NVIDIA Reflex, and HDR support
+- PhysX SSE2 upgrade (PhysX 2.8.4 runtime with faster CPU physics, Alt+Tab freeze fix and framerate-independent cloth)
+- Cinematic Faith model upgrade
 
 **Other Tweaks**
 
@@ -106,7 +110,7 @@ dotnet test --configuration Release --explicit only
 - **[LZO](http://www.oberhumer.com/opensource/lzo/)** by Markus F. X. J. Oberhumer - Unreal Engine package compression format which Tweaks reads with its own decoder
 - **[OpenAL Soft](https://github.com/kcat/openal-soft)** by Chris Robinson (kcat) - Audio backend upgrade
 - **[DXVK](https://github.com/doitsujin/dxvk)** by Philip Rebohle (doitsujin) - Provides the 32-bit float depth for the Z-fighting fix
-- **[RTX Remix](https://github.com/NVIDIAGameWorks/dxvk-remix)** by NVIDIA, through the [dxvk-remix-mirrorsedge](https://github.com/softsoundd/dxvk-remix-mirrorsedge) fork - Passes the game's rendering through to DLSS, frame generation, XeSS and AMD FSR
+- **[RTX Remix](https://github.com/NVIDIAGameWorks/dxvk-remix)** by NVIDIA, through the [dxvk-remix-mirrorsedge](https://github.com/softsoundd/dxvk-remix-mirrorsedge/tree/mirrors-edge-ngx) fork - Passes the game's rendering through to DLSS, frame generation, XeSS, AMD FSR, and is made HDR compatible
 - **Mirror's Edge PhysX SSE2 Upgrade**, with the **NVIDIA PhysX SDK 2.8.4** runtime by NVIDIA - Runs the game on PhysX 2.8.4 for faster physics and frame rate fixes
 - **[CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet)** by the .NET Foundation - MVVM framework
 - **[Microsoft.Extensions.DependencyInjection](https://github.com/dotnet/runtime)** by Microsoft - Dependency injection container

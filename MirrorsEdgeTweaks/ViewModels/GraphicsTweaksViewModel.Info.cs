@@ -146,10 +146,11 @@ namespace MirrorsEdgeTweaks.ViewModels
                 "and selecting Direct3D 9 removes it.\n\n" +
                 "• Direct3D 9 (default) — The game's original renderer.\n\n" +
                 "• DXVK (Vulkan) — Runs the game through Vulkan. The 'Reversed Depth' setting needs DXVK or RTX Remix NGX to work.\n\n" +
-                "• RTX Remix NGX — A cut-down version of RTX Remix that adds modern upscaling and frame generation to the game's own graphics: " +
-                "DLSS, DLAA, XeSS and AMD FSR upscaling, DLSS and AMD FSR frame generation, and NVIDIA Reflex. " +
+                "• RTX Remix NGX — A cut-down version of RTX Remix that adds modern upscaling and frame generation to the game's graphics: " +
+                "DLSS, DLAA, XeSS and AMD FSR upscaling, DLSS and AMD FSR frame generation, NVIDIA Reflex, and HDR. " +
                 "It also works with the 'Reversed Depth' setting.\n\n" +
-                "To choose an upscaler, press Alt + X in-game to open the Remix menu, then go to User Graphics Settings > General.\n\n" +
+                "To choose an upscaler, press Alt + X in-game to open the Remix menu, then go to User Graphics Settings > General. " +
+                "HDR settings are on the HDR tab, and the game uses HDR when Windows HDR is on.\n\n" +
                 "Note: DXVK and RTX Remix NGX need a graphics driver with Vulkan 1.3 support, and DLSS needs an NVIDIA RTX graphics card."),
 
             ["ReversedDepth"] = ("Reversed Depth Information",
