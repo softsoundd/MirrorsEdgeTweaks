@@ -637,7 +637,7 @@ namespace MirrorsEdgeTweaks.ViewModels
                 "Allows the selection of various TdGame versions.\n\n" +
                 "• Original — The unmodified game files.\n\n" +
                 "• TdGame Fix (by Keku) — Modified game files that support loading custom skins, animations, sounds, and other mods. " +
-                "Mirror's Edge Tweaks does not require this except for the Cinematic Faith Model mod.\n\n" +
+                "Note that Mirror's Edge Tweaks does not require this for any of its settings.\n\n" +
                 "• Time Trials Timer Fix (by Nulaft) — Fixes precision errors in the time trial timer and uses a real-time timer (prepended with \"R\" to indicate this). " +
                 "Recommended for speedrunners submitting times to leaderboards.\n\n" +
                 "• TdGame Fix + Time Trials Timer Fix — Both versions combined.",

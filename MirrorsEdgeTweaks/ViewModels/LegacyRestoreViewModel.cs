@@ -126,6 +126,12 @@ namespace MirrorsEdgeTweaks.ViewModels
                 }
             }
 
+            if (report.Affects(LegacyFile.Characters))
+            {
+                assets.Add(new RestoreAsset(_assetUrls.For(CinematicFaithHelper.OriginalAssetFileName), "the original Faith model",
+                    TweakScope.Characters, CinematicFaithHelper.PackagePaths(gameDir).ToArray(), Decompress: false));
+            }
+
             string noteText = notes.Count > 0 ? "\n\n" + string.Join("\n\n", notes) : string.Empty;
 
             if (assets.Count == 0)

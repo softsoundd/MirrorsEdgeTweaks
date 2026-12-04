@@ -34,10 +34,10 @@ namespace MirrorsEdgeTweaks.ViewModels
         public PatchesViewModel Patches { get; }
         public AudioSettingsViewModel Audio { get; }
         public GraphicsTweaksViewModel Graphics { get; }
+        public CinematicFaithViewModel CinematicFaith { get; }
         public InputSettingsViewModel Input { get; }
         public KeybindsViewModel Keybinds { get; }
         public InitialisationSettingsViewModel Init { get; }
-        public CommunityModsViewModel CommunityMods { get; }
         public LaunchArgumentsViewModel LaunchArguments { get; }
         public LanguageSettingsViewModel Language { get; }
 
@@ -53,10 +53,10 @@ namespace MirrorsEdgeTweaks.ViewModels
             PatchesViewModel patches,
             AudioSettingsViewModel audio,
             GraphicsTweaksViewModel graphics,
+            CinematicFaithViewModel cinematicFaith,
             InputSettingsViewModel input,
             KeybindsViewModel keybinds,
             InitialisationSettingsViewModel init,
-            CommunityModsViewModel communityMods,
             LaunchArgumentsViewModel launchArguments,
             LanguageSettingsViewModel language,
             LegacyRestoreViewModel legacyRestore,
@@ -82,10 +82,10 @@ namespace MirrorsEdgeTweaks.ViewModels
             Patches = patches;
             Audio = audio;
             Graphics = graphics;
+            CinematicFaith = cinematicFaith;
             Input = input;
             Keybinds = keybinds;
             Init = init;
-            CommunityMods = communityMods;
             LaunchArguments = launchArguments;
             Language = language;
 
@@ -282,7 +282,7 @@ namespace MirrorsEdgeTweaks.ViewModels
                 CheckForConfigFiles();
                 await Graphics.InitializeResolutionsAsync();
                 Graphics.LoadFromIni();
-                CommunityMods.RefreshCinematicFaith();
+                await CinematicFaith.RefreshAsync();
                 Input.RefreshMouseSmoothing();
                 Keybinds.LoadCustomKeybinds();
                 Keybinds.LoadMacroKeybinds();
@@ -389,6 +389,9 @@ namespace MirrorsEdgeTweaks.ViewModels
 
                 if (!Session.IsProcessingGameDirectory)
                 {
+                    // Replacing TdGame.u, such as with another TdGame version, can change which package holds Faith's meshes.
+                    _ = CinematicFaith.RefreshAsync();
+
                     if (GameStatus.IsGameTweaksEnabled)
                     {
                         RefreshStatusDisplays();

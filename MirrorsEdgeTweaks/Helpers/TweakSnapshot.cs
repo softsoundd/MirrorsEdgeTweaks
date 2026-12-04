@@ -9,7 +9,8 @@ namespace MirrorsEdgeTweaks.Helpers
         TdGame = 2,
         Localisation = 4,
         Exe = 8,
-        All = Engine | TdGame | Localisation | Exe,
+        Characters = 16,
+        All = Engine | TdGame | Localisation | Exe | Characters,
     }
 
     // Holds the tweaks that must survive a replacement of game files.
@@ -29,6 +30,7 @@ namespace MirrorsEdgeTweaks.Helpers
         public bool ReversedDepth { get; set; }
         public bool ShadowFilterFix { get; set; }
         public bool RemixNgxInstalled { get; set; }
+        public bool CinematicFaith { get; set; }
 
         // Has a value only while the FOV patches are applied.
         public float? Fov { get; set; }

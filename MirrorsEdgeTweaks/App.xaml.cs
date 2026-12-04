@@ -131,10 +131,10 @@ namespace MirrorsEdgeTweaks
             services.AddSingleton<PatchesViewModel>();
             services.AddSingleton<AudioSettingsViewModel>();
             services.AddSingleton<GraphicsTweaksViewModel>();
+            services.AddSingleton<CinematicFaithViewModel>();
             services.AddSingleton<InputSettingsViewModel>();
             services.AddSingleton<KeybindsViewModel>();
             services.AddSingleton<InitialisationSettingsViewModel>();
-            services.AddSingleton<CommunityModsViewModel>();
             services.AddSingleton<LaunchArgumentsViewModel>();
             services.AddSingleton<LanguageSettingsViewModel>();
             services.AddSingleton<LegacyRestoreViewModel>();

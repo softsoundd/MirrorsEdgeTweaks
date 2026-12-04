@@ -119,6 +119,12 @@ namespace MirrorsEdgeTweaks.Services
             int ic = BitConverter.ToInt32(data, off + 16);
             int io = BitConverter.ToInt32(data, off + 20);
 
+            // The splices only fix up tables inside the header, so they would corrupt tables that another tool moved past it.
+            if ((nc > 0 && no >= totalHdr) || (ec > 0 && eo >= totalHdr) || (ic > 0 && io >= totalHdr))
+                throw new Helpers.UserFacingException(
+                    "A game package was rewritten by another tool in a way that Mirror's Edge Tweaks cannot patch safely. " +
+                    "Verify your game files to restore it.");
+
             return new PackageHeader
             {
                 TotalHeaderSize = totalHdr,

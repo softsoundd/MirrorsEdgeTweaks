@@ -6,7 +6,7 @@ using UELib;
 
 namespace MirrorsEdgeTweaks.Helpers
 {
-    public enum LegacyFile { Exe, Engine, TdGame, Localisation }
+    public enum LegacyFile { Exe, Engine, TdGame, Localisation, Characters }
 
     // Each flag marks a tweak that a finding shows was enabled, where the current state detection cannot tell.
     [Flags]
@@ -17,6 +17,7 @@ namespace MirrorsEdgeTweaks.Helpers
         Fov = 2,
         FovAgnosticSens = 4,
         CompensatedClip = 8,
+        CinematicFaith = 16,
     }
 
     public sealed record LegacyChange(LegacyFile File, string FileName, string Description,
@@ -111,8 +112,20 @@ namespace MirrorsEdgeTweaks.Helpers
             Collect(changes, () => DetectTdGame(Path.Combine(cookedPc, TdGameName)));
             foreach (string package in LocalisationPackages(cookedPc, languageCode))
                 Collect(changes, () => DetectLocalisation(package));
+            Collect(changes, () => DetectCharacters(gameDirectoryPath));
 
             return new LegacyChangeReport(changes);
+        }
+
+        // The 4.5.0 betas and earlier releases installed the Cinematic Faith Model by replacing both of Faith's character packages.
+        internal static List<LegacyChange> DetectCharacters(string gameDirectoryPath)
+        {
+            var found = new List<LegacyChange>();
+            List<string> legacyFiles = CinematicFaithHelper.FindLegacyFiles(gameDirectoryPath);
+            if (legacyFiles.Count > 0)
+                found.Add(new(LegacyFile.Characters, legacyFiles[0], "Cinematic Faith Model from the 4.5.0 betas or earlier",
+                    LegacyIntent.CinematicFaith));
+            return found;
         }
 
         public static IEnumerable<string> LocalisationPackages(string cookedPcPath, string? languageCode)

@@ -90,11 +90,12 @@ dotnet publish MirrorsEdgeTweaks/MirrorsEdgeTweaks.csproj -p:PublishProfile=Fold
 # The published executable will be in: MirrorsEdgeTweaks/bin/Release/net10.0-windows/publish/win-x64/
 ```
 
-Note that a few tests need the game's files, though these are optional. To run them, point `METWEAKS_GAME_EXES` at a folder of unmodified `MirrorsEdge.exe` files from any supported version, and `METWEAKS_TDGAME_PACKAGES` at a folder of unmodified `TdGame.u` files. For example:
+Note that a few tests need the game's files, though these are optional. To run them, point `METWEAKS_GAME_EXES` at a folder of unmodified `MirrorsEdge.exe` files from any supported version, `METWEAKS_TDGAME_PACKAGES` at a folder of unmodified `TdGame.u` files, and `METWEAKS_GAME_DIR` at a game install with unmodified character packages (which the cinematic Faith model tests copy). For example:
 
 ```powershell
 $env:METWEAKS_GAME_EXES = "D:\Mirror's Edge executables"
 $env:METWEAKS_TDGAME_PACKAGES = "D:\Mirror's Edge TdGame packages"
+$env:METWEAKS_GAME_DIR = "C:\Program Files (x86)\Steam\steamapps\common\mirrors edge"
 dotnet test --configuration Release --explicit only
 ```
 

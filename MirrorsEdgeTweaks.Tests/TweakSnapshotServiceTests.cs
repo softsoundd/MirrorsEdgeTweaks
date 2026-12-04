@@ -96,6 +96,20 @@ namespace MirrorsEdgeTweaks.Tests
             Assert.Empty(result.ReappliedSettings);
         }
 
+        [Fact]
+        public async Task ReapplyAsync_ReappliesTheCinematicFaithModel_AfterTheCharacterPackagesAreReplaced()
+        {
+            var snapshot = new TweakSnapshot { CinematicFaith = true };
+            var service = new TweakSnapshotService(_session, null!, null!, null!, null!);
+
+            TweakReapplyResult characters = await service.ReapplyAsync(snapshot, TweakScope.Characters);
+            TweakReapplyResult engine = await service.ReapplyAsync(snapshot, TweakScope.Engine);
+
+            // The game directory has no TdGame.u, so the attempt fails, which shows that it ran.
+            Assert.Contains("Cinematic Faith Model", characters.FailedSettings);
+            Assert.DoesNotContain("Cinematic Faith Model", engine.FailedSettings.Concat(engine.ReappliedSettings));
+        }
+
         // The other dependencies only serve tweaks and scopes that these tests leave out, so they are null.
         private Task<TweakReapplyResult> Reapply(IGameDataService gameData) =>
             new TweakSnapshotService(_session, gameData, null!, null!, null!)

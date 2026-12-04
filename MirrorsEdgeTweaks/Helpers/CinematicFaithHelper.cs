@@ -2,31 +2,35 @@ using System.IO;
 
 namespace MirrorsEdgeTweaks.Helpers
 {
-    // The Cinematic Faith Model mod replaces Faith's third-person model package, and the two versions differ in size.
+    // The 4.5.0 betas and earlier releases installed the Cinematic Faith Model by replacing both of Faith's character packages.
+    // The replacements differ in size from the stock packages, which FaithModelOriginal.zip holds.
     public static class CinematicFaithHelper
     {
-        public const string CinematicAssetFileName = "FaithModelCinematic.zip";
         public const string OriginalAssetFileName = "FaithModelOriginal.zip";
 
-        private const long CinematicModelSize = 15063782;
-        private const long OriginalModelSize = 8155273;
-
-        public static string GetModelPath(string gameDirectoryPath) =>
-            Path.Combine(gameDirectoryPath, "TdGame", "CookedPC", "Characters", "CH_TKY_Crim_Fixer.upk");
-
-        // Returns null when the model package is missing or matches neither version.
-        public static bool? IsCinematicInstalled(string gameDirectoryPath)
+        private static readonly (string FileName, long LegacySize)[] Packages =
         {
-            var model = new FileInfo(GetModelPath(gameDirectoryPath));
-            if (!model.Exists)
-                return null;
+            ("CH_TKY_Crim_Fixer.upk", 15063782),
+            ("CH_TKY_Crim_Fixer_1P.upk", 9458926),
+        };
 
-            return model.Length switch
+        public static IReadOnlyList<string> PackagePaths(string gameDirectoryPath) =>
+            Packages.Select(package => PackagePath(gameDirectoryPath, package.FileName)).ToList();
+
+        // Returns the file names of the replaced packages that are still installed.
+        public static List<string> FindLegacyFiles(string gameDirectoryPath)
+        {
+            var found = new List<string>();
+            foreach (var (fileName, legacySize) in Packages)
             {
-                CinematicModelSize => true,
-                OriginalModelSize => false,
-                _ => null,
-            };
+                var file = new FileInfo(PackagePath(gameDirectoryPath, fileName));
+                if (file.Exists && file.Length == legacySize)
+                    found.Add(fileName);
+            }
+            return found;
         }
+
+        private static string PackagePath(string gameDirectoryPath, string fileName) =>
+            Path.Combine(gameDirectoryPath, "TdGame", "CookedPC", "Characters", fileName);
     }
 }

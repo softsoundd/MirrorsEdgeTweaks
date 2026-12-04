@@ -166,7 +166,7 @@ namespace MirrorsEdgeTweaks.ViewModels
             public required TweaksScriptsUIPaths TweaksScriptsUIPaths { get; init; }
             public required string? TweaksScriptsUIStockZip { get; init; }
             public required string TweaksScriptsUIExtractDirectory { get; init; }
-            public required bool CinematicFaithInstalled { get; init; }
+            public required bool LegacyCinematicFaithInstalled { get; init; }
             public required bool FaithfulLumaInstalled { get; init; }
             public required bool OpenAlSoftInstalled { get; init; }
             public required D3D9Runtime Runtime { get; init; }
@@ -209,7 +209,7 @@ namespace MirrorsEdgeTweaks.ViewModels
                 TweaksScriptsUIPaths = scriptsUIPaths,
                 TweaksScriptsUIStockZip = TweaksScriptsUIHelper.GetStockRestoreZipFileName(gameDirectoryPath),
                 TweaksScriptsUIExtractDirectory = TweaksScriptsUIHelper.GetStockRestoreExtractDirectory(config),
-                CinematicFaithInstalled = CinematicFaithHelper.IsCinematicInstalled(gameDirectoryPath) == true,
+                LegacyCinematicFaithInstalled = CinematicFaithHelper.FindLegacyFiles(gameDirectoryPath).Count > 0,
                 FaithfulLumaInstalled = ToneMapperHelper.HasFaithfulLumaFiles(gameDirectoryPath, _fileService),
                 OpenAlSoftInstalled = AudioBackendHelper.ReadDeviceName(tdEngineIniPath) == AudioBackendHelper.OpenAlSoftDeviceName
                     || AudioBackendHelper.IsHrtfInstalled(gameDirectoryPath),
@@ -343,10 +343,23 @@ namespace MirrorsEdgeTweaks.ViewModels
             if (context.TweaksScriptsUIPresent)
                 await RemoveTweaksScriptsUIAsync(context, report);
 
-            if (context.CinematicFaithInstalled
+            const string CinematicFaithName = "the Cinematic Faith Model";
+            if (context.LegacyCinematicFaithInstalled
                 && await DownloadAsync(report, _assetUrls.For(CinematicFaithHelper.OriginalAssetFileName), context.GameDirectory,
                     "the original Faith model"))
-                report.Removed.Add("the Cinematic Faith Model");
+                report.Removed.Add(CinematicFaithName);
+
+            // TdGame.u is stock by now, so this reverts Faith's character packages, and TdGame.u too when its download failed.
+            try
+            {
+                if (await Task.Run(() => CinematicFaithPatcher.Reconcile(context.GameDirectory, false))
+                    && !report.Removed.Contains(CinematicFaithName))
+                    report.Removed.Add(CinematicFaithName);
+            }
+            catch (Exception ex)
+            {
+                report.AddFailure($"Could not remove {CinematicFaithName}.", ex);
+            }
 
             if (context.FaithfulLumaInstalled
                 && await DownloadAsync(report, _assetUrls.For(ToneMapperHelper.OriginalAssetFileName), context.GameDirectory,

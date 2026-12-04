@@ -68,6 +68,8 @@ namespace MirrorsEdgeTweaks.Services
                     == ReversedDepthState.Patched,
                 ShadowFilterFix = ReadShadowFilterFix(Path.Combine(gameDir, "Binaries", "MirrorsEdge.exe")),
                 RemixNgxInstalled = IsRemixNgxInstalled(Path.Combine(gameDir, "Binaries")),
+                CinematicFaith = intent.HasFlag(LegacyIntent.CinematicFaith)
+                    || CinematicFaithPatcher.DetectState(gameDir) == CinematicFaithState.Applied,
             };
             (snapshot.HasLoadLastCheckpointKeybind, snapshot.HasRestartTimeTrialKeybind) = ReadExecKeybinds(config);
 
@@ -127,6 +129,10 @@ namespace MirrorsEdgeTweaks.Services
                     await StepAsync(result, "Restart Time Trial exec patch",
                         () => ExecFlagPatcher.AddExecFlag(gameDir, "TdTimeTrialHUD", "TriggerRestartRaceblink"));
             }
+
+            // The setting edits TdGame.u on the cooked TdGame versions and the character packages on the TdGame Fix.
+            if ((scope & (TweakScope.TdGame | TweakScope.Characters)) != 0 && snapshot.CinematicFaith)
+                await Step(result, "Cinematic Faith Model", () => CinematicFaithPatcher.Reconcile(gameDir, true));
 
             if (fullPrompts)
                 await Step(result, "Gamepad prompt mode", () => ApplyPs3Prompts(cookedPc));

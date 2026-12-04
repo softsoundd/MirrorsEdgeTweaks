@@ -1,5 +1,6 @@
 using MirrorsEdgeTweaks.Helpers;
 using MirrorsEdgeTweaks.Services;
+using MirrorsEdgeTweaks.Tests.TestSupport;
 using System.Text;
 using static MirrorsEdgeTweaks.Tests.TestSupport.SyntheticPe;
 
@@ -132,6 +133,36 @@ namespace MirrorsEdgeTweaks.Tests
 
             Assert.Null(LegacyChangeDetector.ReadLastResolutionTest(export, 0, export.Length, 564));
             Assert.Null(LegacyChangeDetector.ReadLastResolutionTest(export, 0, export.Length - 1, 563));
+        }
+
+        [Theory]
+        [InlineData("CH_TKY_Crim_Fixer.upk", 15063782)]
+        [InlineData("CH_TKY_Crim_Fixer_1P.upk", 9458926)]
+        public void DetectCharacters_ReportsAReplacedFaithPackage(string fileName, long size)
+        {
+            using var temp = new TempDirectory();
+            CreateCharacterPackage(temp.Path, fileName, size);
+
+            var change = Assert.Single(LegacyChangeDetector.DetectCharacters(temp.Path));
+            Assert.Equal(LegacyFile.Characters, change.File);
+            Assert.Equal(LegacyIntent.CinematicFaith, change.Intent);
+        }
+
+        [Fact]
+        public void DetectCharacters_IgnoresTheStockFaithPackages()
+        {
+            using var temp = new TempDirectory();
+            CreateCharacterPackage(temp.Path, "CH_TKY_Crim_Fixer.upk", 8155273);
+            CreateCharacterPackage(temp.Path, "CH_TKY_Crim_Fixer_1P.upk", 9426221);
+
+            Assert.Empty(LegacyChangeDetector.DetectCharacters(temp.Path));
+        }
+
+        private static void CreateCharacterPackage(string gameDirectory, string fileName, long size)
+        {
+            string characters = Directory.CreateDirectory(Path.Combine(gameDirectory, "TdGame", "CookedPC", "Characters")).FullName;
+            using FileStream stream = File.Create(Path.Combine(characters, fileName));
+            stream.SetLength(size);
         }
 
         private static byte[] BuildBetaSiteImage()

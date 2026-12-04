@@ -1282,7 +1282,7 @@
 
                             <Expander Style="{StaticResource SectionExpander}">
                                 <Expander.Header>
-                                    <TextBlock Text="Shaders" Style="{StaticResource SectionExpanderHeaderText}" />
+                                    <TextBlock Text="Shaders &amp; Models" Style="{StaticResource SectionExpanderHeaderText}" />
                                 </Expander.Header>
 
                             <StackPanel>
@@ -1298,6 +1298,13 @@
                             <TextBlock Text="Note: This setting has no effect while Tone Mapping is disabled."
                                        Style="{StaticResource DependentSettingNote}"
                                        Visibility="{Binding Graphics.ToneMapping.Index, Converter={StaticResource DisabledIndexToVis}}"/>
+
+                            <controls:SettingRow Margin="0,15,0,0" Label="Cinematic Faith Model:" InfoCommand="{Binding CinematicFaith.ShowInfoCommand}">
+                                <ComboBox Style="{StaticResource MaterialDesignComboBox}" SelectedIndex="{Binding CinematicFaith.Index, Mode=TwoWay}">
+                                    <ComboBoxItem Content="Disabled"/>
+                                    <ComboBoxItem Content="Enabled"/>
+                                </ComboBox>
+                            </controls:SettingRow>
                             </StackPanel>
 
                             </Expander>
@@ -1516,22 +1523,6 @@
                             </controls:SettingRow>
 
                             </StackPanel>
-
-                            </Expander>
-
-                            <Separator Margin="0,20" Style="{StaticResource MaterialDesignDarkSeparator}"/>
-
-                            <Expander Style="{StaticResource SectionExpander}">
-                                <Expander.Header>
-                                    <TextBlock Text="Community Mods" Style="{StaticResource SectionExpanderHeaderText}" />
-                                </Expander.Header>
-
-                            <controls:SettingRow Margin="0,15,0,0" Label="Cinematic Faith Model:" Foreground="Black" InfoCommand="{Binding CommunityMods.ShowCinematicFaithInfoCommand}">
-                                <ComboBox Style="{StaticResource MaterialDesignComboBox}" Foreground="Black" SelectedIndex="{Binding CommunityMods.CinematicFaithIndex, Mode=TwoWay}">
-                                    <ComboBoxItem Content="Disabled" Foreground="Black"/>
-                                    <ComboBoxItem Content="Enabled" Foreground="Black"/>
-                                </ComboBox>
-                            </controls:SettingRow>
 
                             </Expander>
                         </StackPanel>

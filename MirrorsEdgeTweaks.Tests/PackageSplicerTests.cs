@@ -9,6 +9,9 @@ namespace MirrorsEdgeTweaks.Tests
     {
         private const int HeaderSize = 12_000;
         private const int ExportTableOffset = 1_000;
+
+        // The summary holds ExportOffset after the "None" folder name, the package flags and the name table fields.
+        private const int ExportOffsetPosition = 37;
         private static readonly int[] ExportSizes = [100, 200, 50];
 
         private readonly TempDirectory _temp = new();
@@ -30,6 +33,15 @@ namespace MirrorsEdgeTweaks.Tests
 
             Assert.Equal(PackageSplicer.ParseHeader(package), fromStart);
             Assert.Equal(HeaderSize, fromStart.TotalHeaderSize);
+        }
+
+        [Fact]
+        public void ParseHeader_RefusesTablesAfterTheHeader()
+        {
+            byte[] package = BuildPackage();
+            BitConverter.GetBytes(HeaderSize + ExportSizes[0]).CopyTo(package, ExportOffsetPosition);
+
+            Assert.Throws<UserFacingException>(() => PackageSplicer.ParseHeader(package));
         }
 
         [Fact]
