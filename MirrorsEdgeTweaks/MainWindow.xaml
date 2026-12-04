@@ -29,11 +29,10 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <TextBlock Grid.Column="0" Text="{Binding Label}" VerticalAlignment="Center"
-                           FontWeight="Bold" Margin="0,0,20,0" Foreground="Black"/>
+                           FontWeight="Bold" Margin="0,0,20,0"/>
                 <TextBox Grid.Column="1" Text="{Binding DisplayKey, Mode=OneWay}"
                          VerticalAlignment="Center"
                          Style="{StaticResource MaterialDesignTextBox}"
-                         Foreground="Black"
                          materialDesign:HintAssist.Hint="Click to set keybind"
                          IsReadOnly="True"
                          IsReadOnlyCaretVisible="False"
@@ -54,10 +53,10 @@
         </DataTemplate>
 
         <DataTemplate x:Key="SoftimerSettingRowTemplate">
-            <controls:SettingRow Margin="0,15,0,0" Label="{Binding Label}" Foreground="Black" InfoCommand="{Binding ShowInfoCommand}">
-                <ComboBox Style="{StaticResource MaterialDesignComboBox}" Foreground="Black" SelectedIndex="{Binding SelectedIndex, Mode=TwoWay}">
-                    <ComboBoxItem Content="Enabled" Foreground="Black"/>
-                    <ComboBoxItem Content="Disabled" Foreground="Black"/>
+            <controls:SettingRow Margin="0,15,0,0" Label="{Binding Label}" InfoCommand="{Binding ShowInfoCommand}">
+                <ComboBox Style="{StaticResource MaterialDesignComboBox}" SelectedIndex="{Binding SelectedIndex, Mode=TwoWay}">
+                    <ComboBoxItem Content="Enabled"/>
+                    <ComboBoxItem Content="Disabled"/>
                 </ComboBox>
             </controls:SettingRow>
         </DataTemplate>
@@ -621,26 +620,25 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" Text="Game Language:" VerticalAlignment="Center"
-                                           FontWeight="Bold" Margin="0,0,36,0" Foreground="Black"/>
+                                           FontWeight="Bold" Margin="0,0,36,0"/>
                                 <ComboBox Grid.Column="1"
                                           VerticalAlignment="Center"
                                           Style="{StaticResource MaterialDesignComboBox}"
-                                          Foreground="Black"
                                           SelectedIndex="{Binding Language.SelectedLanguageIndex, Mode=TwoWay}">
-                                    <ComboBoxItem Content="Čeština (CZE)" Foreground="Black"/>
-                                    <ComboBoxItem Content="Deutsch (DEU)" Foreground="Black"/>
-                                    <ComboBoxItem Content="English (INT)" Foreground="Black"/>
-                                    <ComboBoxItem Content="Español (ESN)" Foreground="Black"/>
-                                    <ComboBoxItem Content="Français (FRA)" Foreground="Black"/>
-                                    <ComboBoxItem Content="Italiano (ITA)" Foreground="Black"/>
-                                    <ComboBoxItem Content="Magyar (HUN)" Foreground="Black"/>
-                                    <ComboBoxItem Content="Polski (POL)" Foreground="Black"/>
-                                    <ComboBoxItem Content="Português (POR)" Foreground="Black"/>
-                                    <ComboBoxItem Content="Русский (RUS)" Foreground="Black"/>
-                                    <ComboBoxItem Content="한국어 (KOR)" Foreground="Black"/>
-                                    <ComboBoxItem Content="台灣繁體中文 (CHT)" Foreground="Black"/>
-                                    <ComboBoxItem Content="日本語 (JPN)" Foreground="Black"/>
-                                    <ComboBoxItem Content="简体中文 (CHS)" Foreground="Black"/>
+                                    <ComboBoxItem Content="Čeština (CZE)"/>
+                                    <ComboBoxItem Content="Deutsch (DEU)"/>
+                                    <ComboBoxItem Content="English (INT)"/>
+                                    <ComboBoxItem Content="Español (ESN)"/>
+                                    <ComboBoxItem Content="Français (FRA)"/>
+                                    <ComboBoxItem Content="Italiano (ITA)"/>
+                                    <ComboBoxItem Content="Magyar (HUN)"/>
+                                    <ComboBoxItem Content="Polski (POL)"/>
+                                    <ComboBoxItem Content="Português (POR)"/>
+                                    <ComboBoxItem Content="Русский (RUS)"/>
+                                    <ComboBoxItem Content="한국어 (KOR)"/>
+                                    <ComboBoxItem Content="台灣繁體中文 (CHT)"/>
+                                    <ComboBoxItem Content="日本語 (JPN)"/>
+                                    <ComboBoxItem Content="简体中文 (CHS)"/>
                                 </ComboBox>
                                 <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
                                         Margin="5,0,0,0"
@@ -656,15 +654,14 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" Text="Audio Backend:" VerticalAlignment="Center"
-                                           FontWeight="Bold" Margin="0,0,43,0" Foreground="Black"/>
+                                           FontWeight="Bold" Margin="0,0,43,0"/>
                                 <ComboBox Grid.Column="1"
                                           VerticalAlignment="Center"
                                           Style="{StaticResource MaterialDesignComboBox}"
-                                          Foreground="Black"
                                           SelectedIndex="{Binding Audio.SelectedAudioBackendIndex, Mode=TwoWay}">
-                                    <ComboBoxItem Content="OpenAL (default)" Foreground="Black"/>
-                                    <ComboBoxItem Content="OpenAL Soft (modern)" Foreground="Black"/>
-                                    <ComboBoxItem Content="OpenAL Soft (HRTF)" Foreground="Black"/>
+                                    <ComboBoxItem Content="OpenAL (default)"/>
+                                    <ComboBoxItem Content="OpenAL Soft (modern)"/>
+                                    <ComboBoxItem Content="OpenAL Soft (HRTF)"/>
                                 </ComboBox>
                                 <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}"
                                         Margin="5,0,0,0"
@@ -1362,7 +1359,7 @@
                                 </Style.Resources>
                             </Style>
                         </ScrollViewer.Style>
-                        <StackPanel Margin="0,0,15,0" Focusable="False" KeyboardNavigation.TabNavigation="None">
+                        <StackPanel TextElement.Foreground="Black" Margin="0,0,15,0" Focusable="False" KeyboardNavigation.TabNavigation="None">
                             <Expander Style="{StaticResource SectionExpander}">
                                 <Expander.Header>
                                     <TextBlock Text="Input Settings" Style="{StaticResource SectionExpanderHeaderText}" />
@@ -1370,17 +1367,17 @@
 
                             <StackPanel>
                             
-                            <controls:SettingRow Margin="0,15,0,0" Label="Mouse Smoothing:" Foreground="Black" InfoCommand="{Binding Input.ShowMouseSmoothingInfoCommand}">
-                                <ComboBox Style="{StaticResource MaterialDesignComboBox}" Foreground="Black" SelectedIndex="{Binding Input.MouseSmoothingIndex, Mode=TwoWay}">
-                                    <ComboBoxItem Content="Enabled" Foreground="Black"/>
-                                    <ComboBoxItem Content="Disabled" Foreground="Black"/>
+                            <controls:SettingRow Margin="0,15,0,0" Label="Mouse Smoothing:" InfoCommand="{Binding Input.ShowMouseSmoothingInfoCommand}">
+                                <ComboBox Style="{StaticResource MaterialDesignComboBox}" SelectedIndex="{Binding Input.MouseSmoothingIndex, Mode=TwoWay}">
+                                    <ComboBoxItem Content="Enabled"/>
+                                    <ComboBoxItem Content="Disabled"/>
                                 </ComboBox>
                             </controls:SettingRow>
                             
-                            <controls:SettingRow Margin="0,15,0,0" Label="Uniform Sensitivity:" Foreground="Black" InfoCommand="{Binding Input.ShowUniformSensitivityInfoCommand}">
-                                <ComboBox Style="{StaticResource MaterialDesignComboBox}" Foreground="Black" SelectedIndex="{Binding Input.UniformSensitivityIndex, Mode=TwoWay}">
-                                    <ComboBoxItem Content="Enabled" Foreground="Black"/>
-                                    <ComboBoxItem Content="Disabled" Foreground="Black"/>
+                            <controls:SettingRow Margin="0,15,0,0" Label="Uniform Sensitivity:" InfoCommand="{Binding Input.ShowUniformSensitivityInfoCommand}">
+                                <ComboBox Style="{StaticResource MaterialDesignComboBox}" SelectedIndex="{Binding Input.UniformSensitivityIndex, Mode=TwoWay}">
+                                    <ComboBoxItem Content="Enabled"/>
+                                    <ComboBoxItem Content="Disabled"/>
                                 </ComboBox>
                             </controls:SettingRow>
                             
@@ -1391,21 +1388,19 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" Text="cm/360° Converter:" VerticalAlignment="Center"
-                                           FontWeight="Bold" Margin="0,0,20,0" Foreground="Black"/>
+                                           FontWeight="Bold" Margin="0,0,20,0"/>
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                                     <TextBox                                             Text="{Binding Input.Dpi, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                              Width="64" 
                                              VerticalAlignment="Center"
                                              Style="{StaticResource MaterialDesignTextBox}"
                                              materialDesign:HintAssist.Hint="DPI"
-                                             Foreground="Black"
                                              Margin="0,0,10,0"/>
                                     <TextBox                                             Text="{Binding Input.Cm360, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                              Width="64" 
                                              VerticalAlignment="Center"
                                              Style="{StaticResource MaterialDesignTextBox}"
                                              materialDesign:HintAssist.Hint="360° (cm)"
-                                             Foreground="Black"
                                              Margin="0,0,10,0"/>
                                     <Button Content="Apply" 
                                             Style="{StaticResource MaterialDesignRaisedButton}"
@@ -1425,10 +1420,10 @@
                                 </Button>
                             </Grid>
                             
-                            <controls:SettingRow Margin="0,15,0,0" Label="Gamepad Buttons:" Foreground="Black" InfoCommand="{Binding Input.ShowGamepadButtonsInfoCommand}">
-                                <ComboBox Style="{StaticResource MaterialDesignComboBox}" Foreground="Black" SelectedIndex="{Binding Input.GamepadButtonsIndex, Mode=TwoWay}">
-                                    <ComboBoxItem Content="Xbox" Foreground="Black"/>
-                                    <ComboBoxItem Content="PS3" Foreground="Black"/>
+                            <controls:SettingRow Margin="0,15,0,0" Label="Gamepad Buttons:" InfoCommand="{Binding Input.ShowGamepadButtonsInfoCommand}">
+                                <ComboBox Style="{StaticResource MaterialDesignComboBox}" SelectedIndex="{Binding Input.GamepadButtonsIndex, Mode=TwoWay}">
+                                    <ComboBoxItem Content="Xbox"/>
+                                    <ComboBoxItem Content="PS3"/>
                                 </ComboBox>
                             </controls:SettingRow>
 
@@ -1484,17 +1479,17 @@
 
                             <StackPanel>
                             
-                            <controls:SettingRow Margin="0,15,0,0" Label="Intro Video:" Foreground="Black" InfoCommand="{Binding Init.ShowIntroVideoInfoCommand}">
-                                <ComboBox Style="{StaticResource MaterialDesignComboBox}" Foreground="Black" SelectedIndex="{Binding Init.IntroVideoIndex, Mode=TwoWay}">
-                                    <ComboBoxItem Content="Enabled" Foreground="Black"/>
-                                    <ComboBoxItem Content="Disabled" Foreground="Black"/>
+                            <controls:SettingRow Margin="0,15,0,0" Label="Intro Video:" InfoCommand="{Binding Init.ShowIntroVideoInfoCommand}">
+                                <ComboBox Style="{StaticResource MaterialDesignComboBox}" SelectedIndex="{Binding Init.IntroVideoIndex, Mode=TwoWay}">
+                                    <ComboBoxItem Content="Enabled"/>
+                                    <ComboBoxItem Content="Disabled"/>
                                 </ComboBox>
                             </controls:SettingRow>
                             
-                            <controls:SettingRow Margin="0,15,0,0" Label="Main Menu Delay:" Foreground="Black" InfoCommand="{Binding Init.ShowMainMenuDelayInfoCommand}">
-                                <ComboBox Style="{StaticResource MaterialDesignComboBox}" Foreground="Black" SelectedIndex="{Binding Init.MainMenuDelayIndex, Mode=TwoWay}">
-                                    <ComboBoxItem Content="Enabled" Foreground="Black"/>
-                                    <ComboBoxItem Content="Disabled" Foreground="Black" IsEnabled="{Binding UnlockedConfigs.IsPatched}"/>
+                            <controls:SettingRow Margin="0,15,0,0" Label="Main Menu Delay:" InfoCommand="{Binding Init.ShowMainMenuDelayInfoCommand}">
+                                <ComboBox Style="{StaticResource MaterialDesignComboBox}" SelectedIndex="{Binding Init.MainMenuDelayIndex, Mode=TwoWay}">
+                                    <ComboBoxItem Content="Enabled"/>
+                                    <ComboBoxItem Content="Disabled" IsEnabled="{Binding UnlockedConfigs.IsPatched}"/>
                                 </ComboBox>
                             </controls:SettingRow>
 
@@ -1502,12 +1497,12 @@
                                        Style="{StaticResource DependentSettingNote}"
                                        Visibility="{Binding UnlockedConfigs.IsPatchIncomplete, Converter={StaticResource BoolToVis}}"/>
                             
-                            <controls:SettingRow Margin="0,15,0,0" Label="Time Trial Countdown:" Foreground="Black" InfoCommand="{Binding Init.ShowTimeTrialCountdownInfoCommand}">
-                                <ComboBox Style="{StaticResource MaterialDesignComboBox}" Foreground="Black" SelectedIndex="{Binding Init.TimeTrialCountdownIndex, Mode=TwoWay}">
-                                    <ComboBoxItem Content="4 seconds (default)" Foreground="Black"/>
-                                    <ComboBoxItem Content="3 seconds ('Ready' message starts sooner)" Foreground="Black" IsEnabled="{Binding UnlockedConfigs.IsPatched}"/>
-                                    <ComboBoxItem Content="2 seconds (starts on 'Set' message)" Foreground="Black" IsEnabled="{Binding UnlockedConfigs.IsPatched}"/>
-                                    <ComboBoxItem Content="1 second (starts on 'Go' message)" Foreground="Black" IsEnabled="{Binding UnlockedConfigs.IsPatched}"/>
+                            <controls:SettingRow Margin="0,15,0,0" Label="Time Trial Countdown:" InfoCommand="{Binding Init.ShowTimeTrialCountdownInfoCommand}">
+                                <ComboBox Style="{StaticResource MaterialDesignComboBox}" SelectedIndex="{Binding Init.TimeTrialCountdownIndex, Mode=TwoWay}">
+                                    <ComboBoxItem Content="4 seconds (default)"/>
+                                    <ComboBoxItem Content="3 seconds ('Ready' message starts sooner)" IsEnabled="{Binding UnlockedConfigs.IsPatched}"/>
+                                    <ComboBoxItem Content="2 seconds (starts on 'Set' message)" IsEnabled="{Binding UnlockedConfigs.IsPatched}"/>
+                                    <ComboBoxItem Content="1 second (starts on 'Go' message)" IsEnabled="{Binding UnlockedConfigs.IsPatched}"/>
                                 </ComboBox>
                             </controls:SettingRow>
 
@@ -1515,10 +1510,10 @@
                                        Style="{StaticResource DependentSettingNote}"
                                        Visibility="{Binding UnlockedConfigs.IsPatchIncomplete, Converter={StaticResource BoolToVis}}"/>
 
-                            <controls:SettingRow Margin="0,15,0,0" Label="Skip Online Check:" Foreground="Black" InfoCommand="{Binding Init.ShowSkipOnlineCheckInfoCommand}">
-                                <ComboBox Style="{StaticResource MaterialDesignComboBox}" Foreground="Black" SelectedIndex="{Binding Init.SkipOnlineIndex, Mode=TwoWay}">
-                                    <ComboBoxItem Content="Disabled" Foreground="Black"/>
-                                    <ComboBoxItem Content="Enabled" Foreground="Black"/>
+                            <controls:SettingRow Margin="0,15,0,0" Label="Skip Online Check:" InfoCommand="{Binding Init.ShowSkipOnlineCheckInfoCommand}">
+                                <ComboBox Style="{StaticResource MaterialDesignComboBox}" SelectedIndex="{Binding Init.SkipOnlineIndex, Mode=TwoWay}">
+                                    <ComboBoxItem Content="Disabled"/>
+                                    <ComboBoxItem Content="Enabled"/>
                                 </ComboBox>
                             </controls:SettingRow>
 
