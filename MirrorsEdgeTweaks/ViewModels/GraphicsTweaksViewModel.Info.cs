@@ -176,8 +176,8 @@ namespace MirrorsEdgeTweaks.ViewModels
             ["ToneMapper"] = ("Tone Mapper Information",
                 "Replaces the game's post-process tone mapping shaders. Selecting an option downloads and installs the corresponding shader files.\n\n" +
                 "• Original — The game's default tone mapping shaders.\n\n" +
-                "• Faithful Luma — A luminance-preserving tone mapper that better retains highlight detail and colour, while also " +
-                "fixing the black floor level, providing more accurate bloom handling, and making the auto-exposure system more responsive.\n\n" +
+                "• Faithful Luma — A replacement tone mapper that better retains highlight detail and colour, while also " +
+                "fixing the raised black floor level, providing more accurate bloom handling, and making the auto-exposure system more responsive.\n\n" +
                 "Note: Neither tone mapping option has any effect if the 'Tone Mapping' toggle in the Individual Settings section above is disabled."),
         };
     }

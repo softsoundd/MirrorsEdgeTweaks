@@ -37,6 +37,7 @@ If you like what I do and would like to support my work, please consider visitin
 - Highly configurable graphics settings
 - DLSS, DLAA, XeSS and AMD FSR upscaling, DLSS and AMD FSR frame generation, NVIDIA Reflex, and HDR support
 - PhysX SSE2 upgrade (PhysX 2.8.4 runtime with faster CPU physics, Alt+Tab freeze fix and framerate-independent cloth)
+- Post-processing fixes ([Faithful Luma](https://softsoundd.github.io/posts/faithful-luma-overview/))
 - Cinematic Faith model upgrade
 
 **Other Tweaks**
