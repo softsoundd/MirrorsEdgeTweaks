@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 
 namespace MirrorsEdgeTweaks.Helpers
@@ -37,6 +38,15 @@ namespace MirrorsEdgeTweaks.Helpers
                 foreach (object comObject in comObjects)
                     Marshal.ReleaseComObject(comObject);
             }
+        }
+
+        // A browser started by an elevated Tweaks would run as administrator too, so the desktop shell opens the address when it can.
+        public static void OpenUrl(string url)
+        {
+            if (Environment.IsPrivilegedProcess && TryStart(url, "", ""))
+                return;
+
+            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true })?.Dispose();
         }
 
         private static IShellDispatch2? FindDesktopShell(List<object> comObjects)

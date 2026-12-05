@@ -114,11 +114,7 @@ namespace MirrorsEdgeTweaks.Helpers
                 };
                 hyperlink.RequestNavigate += (s, e) =>
                 {
-                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
-                    {
-                        FileName = e.Uri.AbsoluteUri,
-                        UseShellExecute = true
-                    });
+                    UnelevatedLauncher.OpenUrl(e.Uri.AbsoluteUri);
                     e.Handled = true;
                 };
                 textBlock.Inlines.Add(hyperlink);

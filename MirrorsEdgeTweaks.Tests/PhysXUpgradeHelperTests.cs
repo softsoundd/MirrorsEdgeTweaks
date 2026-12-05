@@ -495,6 +495,17 @@ namespace MirrorsEdgeTweaks.Tests
         }
 
         [Theory]
+        [InlineData(2, 8, 4, 12, true)]
+        [InlineData(2, 8, 4, 10, true)]
+        [InlineData(2, 8, 4, 6, false)]
+        [InlineData(2, 8, 0, 46, false)]
+        [InlineData(0, 0, 0, 0, false)]
+        public void IsAcceptedSystemCoreVersion_AcceptsThe284BuildsFrom10On(int major, int minor, int build, int privatePart, bool expected)
+        {
+            Assert.Equal(expected, PhysXUpgradeHelper.IsAcceptedSystemCoreVersion(major, minor, build, privatePart));
+        }
+
+        [Theory]
         [InlineData(0x4965FFF1u, true)]
         [InlineData(0x4965BEECu, true)]
         [InlineData(0x494014DAu, true)]

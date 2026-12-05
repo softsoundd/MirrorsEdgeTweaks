@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using MirrorsEdgeTweaks.Helpers;
 using MirrorsEdgeTweaks.Services;
 using System.IO;
+using System.Security;
 using Brush = System.Windows.Media.Brush;
 using Brushes = System.Windows.Media.Brushes;
 
@@ -12,6 +13,9 @@ namespace MirrorsEdgeTweaks.ViewModels
     {
         private const string PhysXUpgradeTitle = "PhysX SSE2 Upgrade";
         private const string MissingExeMessage = "MirrorsEdge.exe was not found. Please select a valid game directory first.";
+
+        // NVIDIA's driver portal links to this address, which redirects to its current PhysX System Software page.
+        private const string PhysXSystemSoftwareUrl = "https://www.nvidia.com/en-us/drivers/physx-system-software/";
 
         [ObservableProperty] private string _physXUpgradeStatus = "N/A";
         [ObservableProperty] private Brush _physXUpgradeStatusForeground = Brushes.Gray;
@@ -154,14 +158,48 @@ namespace MirrorsEdgeTweaks.ViewModels
                     "which the old PhysX FPS setting may have changed. If you used that setting, cloth may look softer than intended.\n\n" +
                     ErrorMessageHelper.Explain(clothFailure),
                     DialogMessageType.Warning, ErrorMessageHelper.Details(clothFailure));
+            }
+            else
+            {
+                string message = "PhysX SSE2 Upgrade installed.";
+                if (clothReset)
+                    message += "\n\nTweaks also reset the cloth simulation rate that the old PhysX FPS setting changed, " +
+                        "because the upgrade now matches cloth to your frame rate.";
+                await _dialogService.ShowMessageAsync(PhysXUpgradeTitle, message, DialogMessageType.Success);
+            }
+
+            await OfferPhysXSystemSoftwareAsync();
+        }
+
+        // Without a System Software core that it accepts, the upgrade runs PhysX on the CPU even on an NVIDIA graphics card.
+        private async Task OfferPhysXSystemSoftwareAsync()
+        {
+            bool needed;
+            try
+            {
+                needed = await Task.Run(PhysXUpgradeHelper.NeedsSystemSoftware);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SecurityException)
+            {
                 return;
             }
 
-            string message = "PhysX SSE2 Upgrade installed.";
-            if (clothReset)
-                message += "\n\nTweaks also reset the cloth simulation rate that the old PhysX FPS setting changed, " +
-                    "because the upgrade now matches cloth to your frame rate.";
-            await _dialogService.ShowMessageAsync(PhysXUpgradeTitle, message, DialogMessageType.Success);
+            if (!needed || !await _dialogService.ShowConfirmationAsync(PhysXUpgradeTitle,
+                    "PhysX effects will run on the CPU, which the upgrade makes much faster. To run them on your NVIDIA graphics card instead, " +
+                    "you can install a current version of NVIDIA's PhysX System Software.\n\n" +
+                    "Open NVIDIA's download page now?"))
+                return;
+
+            try
+            {
+                UnelevatedLauncher.OpenUrl(PhysXSystemSoftwareUrl);
+            }
+            catch (Exception ex)
+            {
+                await _dialogService.ShowMessageAsync(PhysXUpgradeTitle,
+                    $"Tweaks could not open your web browser. The download page is at {PhysXSystemSoftwareUrl}",
+                    DialogMessageType.Warning, ErrorMessageHelper.Details(ex));
+            }
         }
 
         // Runs while the caller holds the apply gate, which is not reentrant.

@@ -1,3 +1,4 @@
+using Microsoft.Win32;
 using System.Buffers.Binary;
 using System.Diagnostics;
 using System.IO;
@@ -42,6 +43,9 @@ namespace MirrorsEdgeTweaks.Helpers
         // NVIDIA's loaders, including the stock AGEIA builds, name this as their product.
         private const string NvidiaLoaderProduct = "PhysXLoader";
 
+        // The upgrade's 32-bit loader reads this key through the 32-bit registry view.
+        private const string SystemCoreTableKey = @"SOFTWARE\NVIDIA Corporation\PhysXUpdateLoader\DllTable\";
+
         // The runtime goes in first and the loader last, so an interrupted install never leaves the loader without its runtime.
         private static readonly string[] BundleFileNames =
         {
@@ -79,6 +83,14 @@ namespace MirrorsEdgeTweaks.Helpers
                 ["PhysXCooking.dll"] = "C6A1A1F4127BEF756E8628775DE18C57F93BB7CCE22403EFB3B519EA1F26A28D",
                 ["cudart32_30_9.dll"] = "08C137F66758B6C342C0DD32FA45E8FC8C9F0C287997E46E515610C2AA84D0ED",
             };
+
+        // The upgrade's loader runs PhysX on the GPU only with one of these System Software cores, so this list must match the loader's.
+        private static readonly string[] SystemCoreGuids =
+        {
+            "62849F71-B304-487f-BA78-82D8704BAB07", // 2.8.4.12
+            "B7525822-D374-43c2-8843-B1E4CC1EB042", // 2.8.4.12
+            "26097F37-C68B-4fc0-AA37-6FE164B5308A", // 2.8.4.10
+        };
 
         public static PhysXUpgradeState Detect(string binariesDirectory)
         {
@@ -174,6 +186,12 @@ namespace MirrorsEdgeTweaks.Helpers
                 ReadOnlyFileHelper.DeleteFile(Path.Combine(binariesDirectory, name + PartialFileSuffix));
         }
 
+        // Returns true when an NVIDIA graphics driver is installed but no System Software core that the upgrade accepts is registered.
+        public static bool NeedsSystemSoftware() => HasNvidiaCudaDriver() && !HasSystemSoftwareCore();
+
+        internal static bool IsAcceptedSystemCoreVersion(int major, int minor, int build, int privatePart) =>
+            major == 2 && minor == 8 && build == 4 && privatePart >= 10;
+
         internal static bool IsUpgradeProduct(string? productName) =>
             productName?.Trim().StartsWith(UpgradeProductPrefix, StringComparison.OrdinalIgnoreCase) == true;
 
@@ -216,6 +234,29 @@ namespace MirrorsEdgeTweaks.Helpers
             BundleFileNames.All(name => File.Exists(Path.Combine(binariesDirectory, name)))
             && IsUpgradeFile(Path.Combine(binariesDirectory, ExtensionFileName))
             && !IsStockCore(Path.Combine(binariesDirectory, CoreFileName));
+
+        // The game is 32-bit, so its GPU PhysX runs through the 32-bit CUDA driver that NVIDIA's graphics driver installs.
+        private static bool HasNvidiaCudaDriver() =>
+            File.Exists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.SystemX86), "nvcuda.dll"));
+
+        // Applies the loader's own rule, which needs dll_path to be a plain string naming an existing 2.8.4.10 or later core.
+        private static bool HasSystemSoftwareCore()
+        {
+            using RegistryKey baseKey = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry32);
+            foreach (string guid in SystemCoreGuids)
+            {
+                using RegistryKey? key = baseKey.OpenSubKey(SystemCoreTableKey + guid);
+                if (key?.GetValue("dll_path") is not string path
+                    || key.GetValueKind("dll_path") != RegistryValueKind.String
+                    || !File.Exists(path))
+                    continue;
+
+                FileVersionInfo version = FileVersionInfo.GetVersionInfo(path);
+                if (IsAcceptedSystemCoreVersion(version.FileMajorPart, version.FileMinorPart, version.FileBuildPart, version.FilePrivatePart))
+                    return true;
+            }
+            return false;
+        }
 
         private static bool HasOtherModLoader(string binariesDirectory)
         {
