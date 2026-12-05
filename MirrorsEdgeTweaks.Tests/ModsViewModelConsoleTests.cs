@@ -156,7 +156,7 @@ namespace MirrorsEdgeTweaks.Tests
 
         private sealed class UnusedDownloadService : IDownloadService
         {
-            public Task<string?> DownloadToFileAsync(string url, string destinationPath, Action<double>? onProgress = null, CancellationToken cancellationToken = default) =>
+            public Task<string?> DownloadToFileAsync(string url, string destinationPath, Action<double>? onProgress = null, Action<long>? onContentLength = null, CancellationToken cancellationToken = default) =>
                 throw new NotSupportedException();
 
             public Task<string?> GetValidatorAsync(string url, CancellationToken cancellationToken = default) =>
@@ -165,7 +165,7 @@ namespace MirrorsEdgeTweaks.Tests
 
         private sealed class FailingDownloadService : IDownloadService
         {
-            public Task<string?> DownloadToFileAsync(string url, string destinationPath, Action<double>? onProgress = null, CancellationToken cancellationToken = default) =>
+            public Task<string?> DownloadToFileAsync(string url, string destinationPath, Action<double>? onProgress = null, Action<long>? onContentLength = null, CancellationToken cancellationToken = default) =>
                 throw new HttpRequestException("No internet connection.");
 
             public Task<string?> GetValidatorAsync(string url, CancellationToken cancellationToken = default) =>

@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using MirrorsEdgeTweaks.Services;
+using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 
@@ -198,26 +199,36 @@ namespace MirrorsEdgeTweaks.ViewModels
 
             try
             {
-                ShowProgress($"Downloading {statusPrefix}...", true);
+                string downloading = $"Downloading {statusPrefix}";
+                ShowProgress($"{downloading}...", true);
 
                 var report = new CoalescedProgressReporter(_downloadProgress, Post, Dispatch);
                 bool determinateSet = false;
-                string? validator = await download.DownloadToFileAsync(url, tempZipPath, p =>
-                {
-                    if (p < 0)
+                string? validator = await download.DownloadToFileAsync(
+                    url,
+                    tempZipPath,
+                    onProgress: p =>
                     {
-                        Post(() => _downloadProgress.IsDownloadProgressIndeterminate = true);
-                        return;
-                    }
+                        if (p < 0)
+                        {
+                            Post(() => _downloadProgress.IsDownloadProgressIndeterminate = true);
+                            return;
+                        }
 
-                    if (!determinateSet)
+                        if (!determinateSet)
+                        {
+                            determinateSet = true;
+                            Post(() => _downloadProgress.IsDownloadProgressIndeterminate = false);
+                        }
+
+                        report.Report(p);
+                    },
+                    onContentLength: totalBytes =>
                     {
-                        determinateSet = true;
-                        Post(() => _downloadProgress.IsDownloadProgressIndeterminate = false);
-                    }
-
-                    report.Report(p);
-                }, cancellationToken).ConfigureAwait(false);
+                        string size = FormatDownloadSize(totalBytes);
+                        Post(() => _gameStatus.Status = $"{downloading} ({size})...");
+                    },
+                    cancellationToken: cancellationToken).ConfigureAwait(false);
 
                 report.Flush();
 
@@ -243,6 +254,36 @@ namespace MirrorsEdgeTweaks.ViewModels
                 if (fileService.FileExists(tempZipPath))
                     fileService.DeleteFile(tempZipPath);
             }
+        }
+
+        private static string FormatDownloadSize(long bytes)
+        {
+            const double kb = 1024;
+            const double mb = kb * 1024;
+            const double gb = mb * 1024;
+
+            if (bytes >= gb)
+                return FormatUnit(bytes / gb, "GB");
+            if (bytes >= mb)
+                return FormatScaled(bytes / mb, "MB", "GB");
+            if (bytes >= kb)
+                return FormatScaled(bytes / kb, "KB", "MB");
+
+            return $"{bytes.ToString(CultureInfo.InvariantCulture)} B";
+
+            static string FormatScaled(double value, string unit, string nextUnit)
+            {
+                double rounded = Math.Round(value, 1, MidpointRounding.AwayFromZero);
+
+                // Rounding to one decimal can reach 1024.0, which is the next unit.
+                if (rounded >= 1024)
+                    return FormatUnit(rounded / 1024, nextUnit);
+
+                return FormatUnit(rounded, unit);
+            }
+
+            static string FormatUnit(double value, string unit) =>
+                $"{value.ToString("0.0", CultureInfo.InvariantCulture)} {unit}";
         }
     }
 }

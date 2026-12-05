@@ -152,6 +152,39 @@ namespace MirrorsEdgeTweaks.Tests
 
             Assert.Contains(statusSnapshots, s => s == "Downloading test files...");
             Assert.DoesNotContain(statusSnapshots, s => s.Contains('%'));
+            Assert.DoesNotContain(statusSnapshots, s => s.Contains('('));
+        }
+
+        [Fact]
+        public async Task RunDownloadAndExtractAsync_AddsContentLengthToDownloadingStatus()
+        {
+            IReadOnlyList<string> statusSnapshots = await CaptureDownloadStatus(new SizedDownloadService(1536));
+
+            Assert.Equal(
+            [
+                "Downloading test files...",
+                "Downloading test files (1.5 KB)...",
+                "Extracting test files...",
+                "Ready."
+            ], statusSnapshots);
+        }
+
+        [Theory]
+        [InlineData(512, "512 B")]
+        [InlineData(1023, "1023 B")]
+        [InlineData(1024, "1.0 KB")]
+        [InlineData(1_048_524, "1023.9 KB")]
+        [InlineData(1_048_525, "1.0 MB")]
+        [InlineData(1_048_576, "1.0 MB")]
+        [InlineData(19_398_656, "18.5 MB")]
+        [InlineData(1_073_689_395, "1023.9 MB")]
+        [InlineData(1_073_689_396, "1.0 GB")]
+        [InlineData(1_073_741_824, "1.0 GB")]
+        public async Task RunDownloadAndExtractAsync_FormatsContentLength(long bytes, string size)
+        {
+            IReadOnlyList<string> statusSnapshots = await CaptureDownloadStatus(new SizedDownloadService(bytes));
+
+            Assert.Contains($"Downloading test files ({size})...", statusSnapshots);
         }
 
         [Fact]
@@ -175,7 +208,7 @@ namespace MirrorsEdgeTweaks.Tests
         {
             public const string Validator = "\"0x8DF41C31BD7C9B8\"";
 
-            public Task<string?> DownloadToFileAsync(string url, string destinationPath, Action<double>? onProgress = null, CancellationToken cancellationToken = default)
+            public Task<string?> DownloadToFileAsync(string url, string destinationPath, Action<double>? onProgress = null, Action<long>? onContentLength = null, CancellationToken cancellationToken = default)
             {
                 onProgress?.Invoke(50);
                 WritePayloadZip(destinationPath);
@@ -189,11 +222,49 @@ namespace MirrorsEdgeTweaks.Tests
 
         private sealed class RapidProgressFakeDownloadService : IDownloadService
         {
-            public Task<string?> DownloadToFileAsync(string url, string destinationPath, Action<double>? onProgress = null, CancellationToken cancellationToken = default)
+            public Task<string?> DownloadToFileAsync(string url, string destinationPath, Action<double>? onProgress = null, Action<long>? onContentLength = null, CancellationToken cancellationToken = default)
             {
                 for (int i = 0; i <= 100; i += 5)
                     onProgress?.Invoke(i);
 
+                WritePayloadZip(destinationPath);
+                return Task.FromResult<string?>(null);
+            }
+
+            public Task<string?> GetValidatorAsync(string url, CancellationToken cancellationToken = default) =>
+                Task.FromResult<string?>(null);
+        }
+
+        private async Task<IReadOnlyList<string>> CaptureDownloadStatus(IDownloadService download)
+        {
+            using var temp = new TempDirectory();
+            string extractPath = Path.Combine(temp.Path, "extract");
+            Directory.CreateDirectory(extractPath);
+
+            var fileService = new TempDirectoryFileService(Path.Combine(temp.Path, "tmp"));
+            var gameStatus = new GameStatusViewModel();
+            var vm = new TestBusyViewModel(new GameSession(), gameStatus, new DownloadProgressViewModel());
+            var statusSnapshots = new List<string>();
+            gameStatus.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(GameStatusViewModel.Status))
+                    statusSnapshots.Add(gameStatus.Status);
+            };
+
+            await vm.RunExtractAsync(download, fileService, "https://example.test/asset.zip", extractPath, "test files");
+            return statusSnapshots;
+        }
+
+        private sealed class SizedDownloadService : IDownloadService
+        {
+            private readonly long _bytes;
+
+            public SizedDownloadService(long bytes) => _bytes = bytes;
+
+            public Task<string?> DownloadToFileAsync(string url, string destinationPath, Action<double>? onProgress = null, Action<long>? onContentLength = null, CancellationToken cancellationToken = default)
+            {
+                onContentLength?.Invoke(_bytes);
+                onProgress?.Invoke(100);
                 WritePayloadZip(destinationPath);
                 return Task.FromResult<string?>(null);
             }
