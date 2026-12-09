@@ -1,5 +1,38 @@
 ## Changelog
 
+## [5.0.0] - 2026-12-09
+
+> [!IMPORTANT]
+> - Mirror's Edge Tweaks now requires the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0).
+> - If you've used an older version of Tweaks, 5.0.0 may ask to restore some game files (and automatically reapply your tweaks) when it first starts.
+
+- Graphics Tweaks
+  - Added a **Renderer** setting which can switch the game to DXVK (Vulkan) or RTX Remix NGX. RTX Remix NGX is a cut down version of RTX Remix that adds DLSS, DLAA, XeSS and AMD FSR upscaling, DLSS and AMD FSR frame generation, NVIDIA Reflex and HDR. Press Alt + X in-game to open the Remix menu.
+  - A new **Reversed Depth** setting (DXVK or RTX Remix NGX required), which reduces Z-fighting (flickering textures), especially on distant buildings.
+  - Added a **PhysX Upgrade** setting which runs the game on NVIDIA's PhysX 2.8.4 runtime. This gets rid of the large frame rate drops in PhysX-heavy scenes when physics simulations are ran on the CPU, and also fixes the softlock after Alt+Tab with PhysX enabled. Note that it replaces the old PhysX FPS Tweaks setting, as cloth now behaves the same at any frame rate with this upgrade.
+  - The high-res UI fix system is now fully complete. The HUD, subtitles, lists and every other UI element now keep 1080p-like scaling at higher resolutions (instead of growing smaller), and the fix self-corrects whenever you change resolution in-game.
+  - Added an installer for the [Faithful Luma](https://softsoundd.github.io/posts/faithful-luma-overview/) tone mapper in the new **Shaders & Models** section. It better retains highlight detail and colour and fixes the raised black floor.
+  - The **Cinematic Faith Model** has moved to Shaders & Models and is no longer dependent on TdGame Fix being installed.
+  - Added a **HQ Lightmaps** setting, and reworked **HQ Dynamic Shadows** so it doubles shadow detail at every distance and lets distant shadows fade out instead of disappearing abruptly.
+  - Fixed the sun haze and first person self-shadowing drifting out of place at render resolutions below 100%.
+
+- Game Tweaks
+  - Changing the game language no longer needs administrator rights, and Steam no longer reverts the set language when you press Play.
+  - Further additions to the logging patch - script warnings now reach the log, and the `DumpMemoryAllocations` command now works.
+
+- Other Tweaks
+  - Added a **Softimer Menu** keybind which opens the new in-game Softimer Menu, with shortcuts for loading any chapter or checkpoint and toggles for speedrunning-related gameplay modifiers.
+  - You can now toggle Softimer's settings from the new **Softimer Keybinds/Settings** section.
+  - **Skip Online Check** no longer locks the Pure Time Trials DLC maps.
+
+- General
+  - Added a **Restore Settings** button which resets everything Tweaks has changed back to stock.
+  - You can now click the **User Folder** status to override the default user folder location (e.g. for `-NOHOMEDIR` launches or Linux setups).
+  - Launching the Steam version from Tweaks no longer shows the "Application Load Error 5:0000065434" Steam dialog.
+  - Tweaks now uses less memory and starts faster.
+
+Plus many more fixes.
+
 ## [4.4.2] - 2026-04-24
 
 ### Fixed
