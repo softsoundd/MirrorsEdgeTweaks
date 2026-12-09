@@ -1,0 +1,211 @@
+<Project>
+
+  <UsingTask TaskName="EmbedMemidSection"
+             TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <ExePath ParameterType="System.String" Required="true" />
+      <ModId ParameterType="System.String" Required="true" />
+      <ReverseDomain ParameterType="System.String" Required="true" />
+      <Name ParameterType="System.String" Required="true" />
+      <Publisher ParameterType="System.String" Required="true" />
+      <Homepage ParameterType="System.String" Required="true" />
+      <VersionText ParameterType="System.String" Required="true" />
+      <Configuration ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System" />
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Text" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        const uint ReadOnlyData = 0x40000040u;
+        const int DescriptorSize = 428;
+
+        byte[] pe = File.ReadAllBytes(ExePath);
+        if (pe.Length < 0x40 || pe[0] != (byte)'M' || pe[1] != (byte)'Z')
+        {
+            Log.LogError("EmbedMemidSection: '{0}' is not a valid PE image (no MZ header).", ExePath);
+            return false;
+        }
+
+        uint ntU = ReadU32(pe, 0x3C);
+        int nt = (int)ntU;
+        if (nt < 0 || nt + 24 > pe.Length || ReadU32(pe, nt) != 0x00004550u)
+        {
+            Log.LogError("EmbedMemidSection: '{0}' is not a valid PE image (no PE header).", ExePath);
+            return false;
+        }
+
+        int coff = nt + 4;
+        ushort machine = ReadU16(pe, coff);
+        ushort arch = machine == 0x8664 ? (ushort)2
+                    : machine == 0x014C ? (ushort)1
+                    : machine == 0xAA64 ? (ushort)4
+                    : machine == 0x01C4 ? (ushort)3
+                    : (ushort)0;
+
+        byte[] descriptor = new byte[DescriptorSize];
+        byte[] magic = new byte[] { (byte)'M', (byte)'E', (byte)'M', (byte)'I', (byte)'D', 0x0D, 0x0A, 0x1A };
+        Buffer.BlockCopy(magic, 0, descriptor, 0, magic.Length);
+        WriteU16(descriptor, 8, 1);
+        WriteU16(descriptor, 10, 1);
+        WriteU32(descriptor, 12, DescriptorSize);
+        bool isDebug = string.Equals(Configuration, "Debug", StringComparison.OrdinalIgnoreCase);
+        WriteU32(descriptor, 16, isDebug ? 1u : 0u);
+
+        byte[] guidLe = Guid.Parse(ModId).ToByteArray();
+        byte[] guidBe = new byte[]
+        {
+            guidLe[3], guidLe[2], guidLe[1], guidLe[0],
+            guidLe[5], guidLe[4],
+            guidLe[7], guidLe[6],
+            guidLe[8], guidLe[9], guidLe[10], guidLe[11], guidLe[12], guidLe[13], guidLe[14], guidLe[15]
+        };
+        Buffer.BlockCopy(guidBe, 0, descriptor, 20, 16);
+
+        string verCore = VersionText;
+        int dash = verCore.IndexOf('-');
+        string suffix = dash >= 0 ? verCore.Substring(dash + 1) : string.Empty;
+        if (dash >= 0) verCore = verCore.Substring(0, dash);
+        string[] parts = verCore.Split('.');
+        ushort vMaj = parts.Length > 0 && ushort.TryParse(parts[0], out ushort p0) ? p0 : (ushort)0;
+        ushort vMin = parts.Length > 1 && ushort.TryParse(parts[1], out ushort p1) ? p1 : (ushort)0;
+        ushort vPat = parts.Length > 2 && ushort.TryParse(parts[2], out ushort p2) ? p2 : (ushort)0;
+
+        WriteU16(descriptor, 52, vMaj);
+        WriteU16(descriptor, 54, vMin);
+        WriteU16(descriptor, 56, vPat);
+
+        ushort channel = suffix.IndexOf("beta", StringComparison.OrdinalIgnoreCase) >= 0 ? (ushort)2
+                       : suffix.IndexOf("alpha", StringComparison.OrdinalIgnoreCase) >= 0 ? (ushort)3
+                       : suffix.IndexOf("nightly", StringComparison.OrdinalIgnoreCase) >= 0 ? (ushort)5
+                       : isDebug ? (ushort)4
+                       : (ushort)1;
+        WriteU16(descriptor, 58, channel);
+        WriteU16(descriptor, 60, arch);
+        WriteU16(descriptor, 62, 1);        // Windows
+        descriptor[64] = 1;                 // PE
+        descriptor[65] = 3;                 // C#
+        WriteU16(descriptor, 66, 2);        // .NET
+        // BuildId (68..83) and BuildTimestamp (84..91) remain zero for deterministic builds.
+        ulong toolchain = (6UL << 48) | ((ulong)Environment.Version.Major << 32) | ((ulong)Environment.Version.Minor << 16);
+        WriteU64(descriptor, 92, toolchain);
+        WriteU32(descriptor, 100, 1u);      // Mirror's Edge (2008, PC)
+        WriteU32(descriptor, 104, 1u << 24);
+        WriteU32(descriptor, 108, (1u << 24) | (1u << 16));
+        WriteU64(descriptor, 128, (1UL << 10) | (1UL << 9)); // Tooling | NativeHooks
+
+        WriteUtf8(descriptor, 144, 96, ReverseDomain);
+        WriteUtf8(descriptor, 240, 64, Name);
+        WriteUtf8(descriptor, 304, 48, Publisher);
+        WriteUtf8(descriptor, 352, 64, Homepage);
+
+        byte[] updated = SetSection(pe, ".memid", descriptor, ReadOnlyData);
+        File.WriteAllBytes(ExePath, updated);
+
+        static ushort ReadU16(byte[] b, int o) => (ushort)(b[o] | (b[o + 1] << 8));
+        static uint ReadU32(byte[] b, int o) => (uint)(b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24));
+        static void WriteU16(byte[] b, int o, ushort v) { b[o] = (byte)v; b[o + 1] = (byte)(v >> 8); }
+        static void WriteU32(byte[] b, int o, uint v) { b[o] = (byte)v; b[o + 1] = (byte)(v >> 8); b[o + 2] = (byte)(v >> 16); b[o + 3] = (byte)(v >> 24); }
+        static void WriteU64(byte[] b, int o, ulong v) { WriteU32(b, o, (uint)v); WriteU32(b, o + 4, (uint)(v >> 32)); }
+        static uint Align(uint v, uint a) => a == 0 ? v : (v + a - 1) / a * a;
+
+        static void WriteUtf8(byte[] dst, int offset, int maxLen, string text)
+        {
+            byte[] utf8 = Encoding.UTF8.GetBytes(text ?? string.Empty);
+            int n = Math.Min(utf8.Length, maxLen);
+            if (n < utf8.Length)
+                while (n > 0 && (utf8[n] & 0xC0) == 0x80) n--;
+            Buffer.BlockCopy(utf8, 0, dst, offset, n);
+        }
+
+        static byte[] SetSection(byte[] image, string sectionName, byte[] data, uint chars)
+        {
+            int ntOff = (int)ReadU32(image, 0x3C);
+            int coffOff = ntOff + 4;
+            int count = ReadU16(image, coffOff + 2);
+            int optSize = ReadU16(image, coffOff + 16);
+            int optOff = coffOff + 20;
+            int tableOff = optOff + optSize;
+            uint secAlign = ReadU32(image, optOff + 32);
+            uint fileAlign = ReadU32(image, optOff + 36);
+            uint headersSize = ReadU32(image, optOff + 60);
+
+            int existing = -1;
+            for (int i = 0; i < count; i++)
+            {
+                string sName = Encoding.ASCII.GetString(image, tableOff + i * 40, 8).TrimEnd('\0');
+                if (sName == sectionName) { existing = i; break; }
+            }
+
+            if (existing >= 0)
+            {
+                if (existing != count - 1)
+                    throw new InvalidOperationException(sectionName + " is not the last section.");
+                int hdr = tableOff + existing * 40;
+                uint oldRaw = ReadU32(image, hdr + 16);
+                uint oldRawOff = ReadU32(image, hdr + 20);
+                byte[] trimmed = new byte[oldRawOff];
+                Buffer.BlockCopy(image, 0, trimmed, 0, (int)oldRawOff);
+                Array.Clear(trimmed, hdr, 40);
+                count--;
+                WriteU16(trimmed, coffOff + 2, (ushort)count);
+                WriteU32(trimmed, optOff + 8, ReadU32(trimmed, optOff + 8) - oldRaw);
+                image = trimmed;
+            }
+
+            int slot = tableOff + count * 40;
+            uint firstData = headersSize;
+            uint endVa = 0;
+            for (int s = 0; s < count; s++)
+            {
+                int h = tableOff + s * 40;
+                uint vsize = ReadU32(image, h + 8);
+                uint va = ReadU32(image, h + 12);
+                uint raw = ReadU32(image, h + 16);
+                uint rawOff = ReadU32(image, h + 20);
+                if (raw > 0 && rawOff < firstData) firstData = rawOff;
+                uint sEnd = va + Math.Max(vsize, raw);
+                if (sEnd > endVa) endVa = sEnd;
+            }
+            if (slot + 40 > firstData)
+                throw new InvalidOperationException("No room in section table for " + sectionName);
+
+            uint newVa = Align(endVa, secAlign);
+            uint newRawSize = Align((uint)data.Length, fileAlign);
+            uint newRawOff = Align((uint)image.Length, fileAlign);
+            byte[] outImg = new byte[newRawOff + newRawSize];
+            Buffer.BlockCopy(image, 0, outImg, 0, image.Length);
+            Buffer.BlockCopy(data, 0, outImg, (int)newRawOff, data.Length);
+
+            byte[] ascii = Encoding.ASCII.GetBytes(sectionName);
+            Buffer.BlockCopy(ascii, 0, outImg, slot, ascii.Length);
+            WriteU32(outImg, slot + 8, (uint)data.Length);
+            WriteU32(outImg, slot + 12, newVa);
+            WriteU32(outImg, slot + 16, newRawSize);
+            WriteU32(outImg, slot + 20, newRawOff);
+            WriteU32(outImg, slot + 36, chars);
+            WriteU16(outImg, coffOff + 2, (ushort)(count + 1));
+            WriteU32(outImg, optOff + 8, ReadU32(outImg, optOff + 8) + newRawSize);
+            WriteU32(outImg, optOff + 56, Align(newVa + (uint)Math.Max(data.Length, 1), secAlign));
+            return outImg;
+        }
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="EmbedMemidIdentity"
+          AfterTargets="_CreateAppHost"
+          BeforeTargets="GenerateSingleFileBundle;CopyFilesToOutputDirectory"
+          Condition="'$(UseAppHost)' == 'true' and Exists('$(AppHostIntermediatePath)')">
+    <EmbedMemidSection ExePath="$(AppHostIntermediatePath)"
+                       ModId="8f3e9c4a-5b21-4d7e-9a16-2c8e4f1b7d30"
+                       ReverseDomain="io.github.softsoundd.mirrors-edge-tweaks"
+                       Name="$(Product)"
+                       Publisher="$(Company)"
+                       Homepage="https://github.com/softsoundd/MirrorsEdgeTweaks"
+                       VersionText="$(Version)"
+                       Configuration="$(Configuration)" />
+  </Target>
+
+</Project>

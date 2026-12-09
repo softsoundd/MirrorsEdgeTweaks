@@ -107,6 +107,7 @@ dotnet test --configuration Release --explicit only
 ## Acknowledgments
 
 ### Third party software / libraries
+- **[MEMID](https://github.com/connorfrancey/MEMID)** by Connor Francey - Embedded binary identity (`.memid`) and patch metadata (`.memidx`) format
 - **[UELib](https://github.com/EliotVU/Unreal-Library)** by Eliot van Uytfanghe (EliotVU) - Unreal Engine package reading
 - **[LZO](http://www.oberhumer.com/opensource/lzo/)** by Markus F. X. J. Oberhumer - Unreal Engine package compression format which Tweaks reads with its own decoder
 - **[OpenAL Soft](https://github.com/kcat/openal-soft)** by Chris Robinson (kcat) - Audio backend upgrade
