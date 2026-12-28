@@ -1,3 +1,4 @@
+using Memid;
 using MirrorsEdgeTweaks.Helpers;
 using MirrorsEdgeTweaks.Services;
 using MirrorsEdgeTweaks.Tests.TestSupport;
@@ -35,7 +36,9 @@ namespace MirrorsEdgeTweaks.Tests
             File.WriteAllBytes(_exePath, original);
 
             RenderTargetPatcher.Reconcile(_exePath);
-            Assert.Equal(expected, File.ReadAllBytes(_exePath));
+            byte[] written = File.ReadAllBytes(_exePath);
+            Assert.Equal(expected, PeSections.Remove(written, ExeMemidMetadata.SectionName));
+            Assert.Contains("render_target", ExeMemidMetadata.ReadTweaksMetadata(written)?.Patches ?? Array.Empty<string>());
 
             File.SetLastWriteTimeUtc(_exePath, OldWriteTime);
             RenderTargetPatcher.Reconcile(_exePath);
@@ -51,7 +54,9 @@ namespace MirrorsEdgeTweaks.Tests
             File.WriteAllBytes(_exePath, original);
 
             Assert.Throws<InvalidOperationException>(() => RenderTargetPatcher.Reconcile(_exePath));
-            Assert.Equal(expected, File.ReadAllBytes(_exePath));
+            byte[] written = File.ReadAllBytes(_exePath);
+            Assert.Equal(expected, PeSections.Remove(written, ExeMemidMetadata.SectionName));
+            Assert.Contains("render_target", ExeMemidMetadata.ReadTweaksMetadata(written)?.Patches ?? Array.Empty<string>());
 
             File.SetLastWriteTimeUtc(_exePath, OldWriteTime);
             Assert.Throws<InvalidOperationException>(() => RenderTargetPatcher.Reconcile(_exePath));

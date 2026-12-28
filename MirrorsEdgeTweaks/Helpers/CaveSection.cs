@@ -1,4 +1,6 @@
+using Memid;
 using System.Buffers.Binary;
+using System.IO;
 using System.Text;
 
 namespace MirrorsEdgeTweaks.Helpers
@@ -40,6 +42,7 @@ namespace MirrorsEdgeTweaks.Helpers
 
         private bool _reuse;
         private int _reuseCursor;
+        private byte[]? _trailingMemidx;
 
         private readonly List<(int SectionOffset, byte[] Data)> _pending = new();
 
@@ -195,6 +198,17 @@ namespace MirrorsEdgeTweaks.Helpers
             }
             WriteWatermark();
             UpdateSizeOfImage();
+            if (_trailingMemidx != null)
+            {
+                try
+                {
+                    _peData = PeSections.Set(_peData, ExeMemidMetadata.SectionName, _trailingMemidx);
+                }
+                catch (InvalidOperationException)
+                {
+                    // No room left in the section table after creating .cave.
+                }
+            }
             return _peData;
         }
 
@@ -243,6 +257,22 @@ namespace MirrorsEdgeTweaks.Helpers
         private void ParsePe()
         {
             var pe = PeImageLayout.Parse(_peData);
+
+            // A trailing .memidx section must be removed before .cave is created or grown, then re-attached in Finalize.
+            if (pe.Sections.Count > 0 && pe.Sections[^1].Name == ExeMemidMetadata.SectionName)
+            {
+                try
+                {
+                    byte[]? existing = PeSections.Read(_peData, ExeMemidMetadata.SectionName);
+                    _peData = PeSections.Remove(_peData, ExeMemidMetadata.SectionName);
+                    _trailingMemidx = existing;
+                    pe = PeImageLayout.Parse(_peData);
+                }
+                catch (Exception ex) when (ex is InvalidOperationException or InvalidDataException)
+                {
+                    _trailingMemidx = null;
+                }
+            }
 
             _peOffset = pe.PeOffset;
             _coffOffset = pe.CoffOffset;

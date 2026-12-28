@@ -64,6 +64,7 @@ namespace MirrorsEdgeTweaks.Helpers
         public static void WritePreservingAttributes(string path, byte[] content)
         {
             EnsureNotCompressedPackage(path);
+            content = ExeMemidMetadata.TryUpdateForExeWrite(content, path);
             WriteWithBackup(path, () => WriteAtomically(path,
                 tempPath => File.WriteAllBytes(tempPath, content),
                 _ => File.WriteAllBytes(path, content)));
